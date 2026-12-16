@@ -1,0 +1,530 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\setlength{\emergencystretch}{3em}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\numberwithin{equation}{section}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\Z}{\mathbb Z}
+\DeclareMathOperator{\rad}{rad}
+
+\title{Additive energy of product sets and of very smooth numbers}
+\author{Craig Colenso\\ \texttt{craigcolenso@gmail.com}}
+\date{Version 1.0.1 --- 16 December 2026}
+
+\begin{document}
+\maketitle
+
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
+\textbf{Preprint, version 1.0.1, 16 December 2026, \doi{10.5281/zenodo.25300101}. Not yet peer reviewed.}
+
+\smallskip
+\textbf{Main results.} Let \(y=(\log X)^{k+o(1)}\). For every fixed \(k>1\) the set of \(y\)-smooth integers up to \(X\) has additive energy at most \(\Psi(X,y)^3X^{-\rho}\) for some \(\rho=\rho(k)>0\). For fixed \(k>2\) one may take \(\rho=\min(1/k,(k-2)/(2k))-o(1)\), which is optimal in the exponent of \(X\) when \(k\ge4\). Nothing here uses the Riemann hypothesis.
+
+\smallskip
+\textbf{Status.} Section~\ref{sec:ai} describes the use of AI. Lean checks all six main results. Lemma~\ref{lem:rankin} and Theorems~\ref{thm:local}--\ref{thm:energy} need no hypothesis, and Theorems~\ref{thm:products} and~\ref{thm:G} and Corollary~\ref{cor:smooth} need only Bourgain's theorem (Lemma~\ref{lem:bourgain}). This includes everything the companion paper uses; see \S\ref{sec:lean}. The Lean code is at \url{https://github.com/reggiec1000/CC-Mertens-Close-Products}.
+}}
+
+\vspace{1.5em}
+\begin{abstract}
+For a finite set \(\cA\) of integers let \(E_+(\cA)\) be the number of solutions of \(a_1+a_2=a_3+a_4\) in \(\cA\). We prove three kinds of upper bounds. First, if \(B\) is a set of \(N\) integers of size between \(N^{1+\sigma}\) and \(N^K\) whose multiples of each \(d\) number at most about \(Nd^{-\beta}\), and \(C\) is any set of \(H\ge N^\sigma\) positive integers up to \(N^K\), then the set of products \(BC\) satisfies \(E_+(BC)\le(NH)^3N^{-\rho}\). The input is Bourgain's sum--product theorem in \(\Z/q\Z\) for arbitrary \(q\). Second, as a consequence, for every fixed \(k>1\) the set \(S(X,y)\) of \(y\)-smooth integers up to \(X\) with \(y=(\log X)^{k+o(1)}\) satisfies \(E_+(S(X,y))\le\Psi(X,y)^3X^{-\rho}\) with a fixed \(\rho>0\), uniformly for \(k\) in compact subsets of \((1,\infty)\). We do not quantify this first saving. Third, for fixed \(k>2\) we prove the explicit bound
+\[
+ E_+(S(X,y))\le\Psi(X,y)^3X^{-\min(1/k,\,(k-2)/(2k))+o(1)} .
+\]
+For \(k\ge4\) this is \(\Psi^4X^{-1+o(1)}\), the correct order up to \(X^{o(1)}\). It comes from a mean-square estimate for exponential sums over smooth numbers on short arcs around rationals, valid for every \(k>1\) and arbitrary bounded coefficients, together with a pointwise bound that refines the method of Harper and Baker. We also bound the moments of every order \(p\ge2\). All results are unconditional.
+\end{abstract}
+
+\vspace{0.5em}
+\noindent\textbf{Keywords.} Additive energy; smooth numbers; product sets; sum--product theorem; exponential sums; mean value theorems.
+
+\smallskip
+\noindent\textbf{MSC (2020).} Primary 11N25, 11B30; Secondary 11L07, 11B13.
+
+\clearpage
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section{Introduction}
+
+\subsection{Notation}
+
+For a finite set \(\cA\subset\Z\) write
+\[
+ E_+(\cA)=\#\{(a_1,a_2,a_3,a_4)\in\cA^4:\ a_1+a_2=a_3+a_4\}.
+\]
+Always \(|\cA|^2\le E_+(\cA)\le|\cA|^3\). For sets \(B,C\) of positive integers, \(BC=\{bc:b\in B,\ c\in C\}\) is the set of distinct products. We write \(P^+(n)\) and \(P^-(n)\) for the largest and smallest prime factors of \(n\), with \(P^+(1)=1\) and \(P^-(1)=\infty\), and
+\[
+ S(X,y)=\{n\le X:\ P^+(n)\le y\},\qquad \Psi(X,y)=|S(X,y)|.
+\]
+Also \(e(t)=e^{2\pi it}\), \(\|t\|\) is the distance from \(t\) to the nearest integer, \(\tau\) is the divisor function and \((a,b)\) is the greatest common divisor, with \((q,0)=q\). For \(y=(\log X)^{k+o(1)}\) with \(k>1\) fixed we put
+\[
+ \alpha=1-\frac1k,\qquad\text{so that}\qquad \Psi(X,y)=X^{\alpha+o(1)}
+\]
+(Lemma~\ref{lem:rankin}). Throughout, \(o(1)\) refers to \(X\to\infty\) with the fixed parameters held fixed.
+
+\subsection{Results}
+
+\begin{theorem}[product sets]\label{thm:products}
+Fix \(0<\sigma<1\), \(K>1+\sigma\) and \(\beta>0\). There are \(\eta,\rho>0\) and \(N_0\), depending only on \(\sigma,K,\beta\), with the following property. Let \(B\) and \(C\) be sets of positive integers with
+\[
+ |B|=N\ge N_0,\quad B\subset[N^{1+\sigma},N^K],\qquad |C|=H\ge N^\sigma,\quad C\subset[1,N^K],
+\]
+and suppose that
+\begin{equation}\label{eq:multiples}
+ \#\{b\in B:\ d\mid b\}\le N^{1+\eta}d^{-\beta}\qquad(1\le d\le N^K).
+\end{equation}
+Then
+\[
+ E_+(BC)\le(NH)^3N^{-\rho}.
+\]
+\end{theorem}
+
+Only \(B\) carries a divisibility hypothesis. For example, let \(B\) be any \(N\) primes in \([N^2,2N^2]\) and \(C\) any \(N\) positive integers up to \(N^3\). Then \(\sigma=\tfrac12\), \(K=3\) and \(\beta=\tfrac13\) are admissible, and \(E_+(BC)\le N^{6-\rho}\). Since every integer up to \(N^{2K}\) has \(N^{o(1)}\) divisors, \(|BC|\ge NH\,N^{-o(1)}\), so the bound is a power saving against \(|BC|^3\) as well. Remark~\ref{rem:hypotheses} shows that none of the three hypotheses can simply be dropped.
+
+\begin{theorem}[divisor-closed sets]\label{thm:G}
+Fix \(0<\alpha<1\). There are \(\eta_0,\rho>0\), depending only on \(\alpha\), such that the following holds for all large \(X\). Let \(S\subset[1,X]\) be a set of positive integers closed under taking divisors, with
+\[
+ |S\cap[1,U]|\le U^\alpha X^{\eta_0}\qquad(1\le U\le X).
+\]
+Let \(\cA\subset S\), and suppose that every \(n\in\cA\) with \(n>\sqrt X\) has a divisor in \((\sqrt X\,X^{-\eta_0},\sqrt X]\). Then \(E_+(\cA)\le X^{3\alpha-\rho}\).
+\end{theorem}
+
+\begin{corollary}[smooth numbers, every fixed \(k>1\)]\label{cor:smooth}
+For every compact interval \(I\subset(1,\infty)\) there is \(\rho_I>0\) such that, for all large \(X\) and all \(y\) with \(\log y/\log\log X\in I\), every \(\cA\subset S(X,y)\) satisfies
+\[
+ E_+(\cA)\le\Psi(X,y)^3X^{-\rho_I}.
+\]
+\end{corollary}
+
+We do not quantify \(\rho_I\) in the argument using Bourgain's theorem. For \(k>2\) the next results give explicit exponents.
+
+For coefficients \(c_n\) with \(|c_n|\le1\) put
+\[
+ F_c(\theta)=\sum_{n\in S(X,y)}c_n\,e(n\theta),\qquad F=F_1 .
+\]
+
+\begin{theorem}[local mean square]\label{thm:local}
+Fix \(k>1\) and let \(y=(\log X)^{k+o(1)}\). For \(1\le A\le R\le8\sqrt X\),
+\[
+ \cL(A,R):=\sum_{A/2<q\le A}\ \sideset{}{^*}\sum_{a\bmod q}\int_{|\beta|\le2R/(AX)}|F_c(a/q+\beta)|^2\,d\beta\ \le\ X^{2\alpha-1+o(1)}(AR)^{1-\alpha},
+\]
+uniformly in \(A\), \(R\) and the coefficients \(|c_n|\le1\). The star restricts to reduced residues, with the single residue \(0\) when \(q=1\).
+\end{theorem}
+
+For comparison, the arc \(q=1\), \(|\beta|\le2/X\) alone contributes about \(\Psi^2/X=X^{2\alpha-1+o(1)}\) when \(c_n=1\). So Theorem~\ref{thm:local} says that the arcs of a dyadic family together carry at most \((AR)^{1-\alpha}=(AR)^{1/k}\) times that mass.
+
+\begin{theorem}[pointwise bound]\label{thm:pointwise}
+Fix \(k>2\) and let \(y=(\log X)^{k+o(1)}\). Let \((a,q)=1\), \(\theta=a/q+\xi\) and \(Q=q(1+X|\xi|)\le3\sqrt X\). For every multiplicative function \(c\) with \(|c_n|\le1\), in particular for \(c_n=1\) and \(c_n=\mu(n)\),
+\[
+ |F_c(\theta)|\le X^{\alpha+o(1)}Q^{1/2-\alpha}=\Psi\,Q^{-(k-2)/(2k)}X^{o(1)} .
+\]
+\end{theorem}
+
+For \(c_n=1\) this exponent can also be obtained from the method of Harper \cite{Harper2016} and Baker \cite{Baker2021} by keeping the count of smooth numbers in an intermediate estimate instead of bounding it by the length of the range (see \S1.3). We give a self-contained proof.
+
+\begin{theorem}[energy and moments]\label{thm:energy}
+Fix \(k>2\) and let \(y=(\log X)^{k+o(1)}\), \(\Psi=\Psi(X,y)\).
+\begin{enumerate}
+\item[(i)] For all coefficients with \(|c_n|\le1\),
+\[
+ \int_0^1|F_c(\theta)|^4\,d\theta\le E_+(S(X,y))\le\Psi^3X^{-\min(1/k,\,(k-2)/(2k))+o(1)} .
+\]
+In particular \(E_+(S(X,y))=\Psi^4X^{-1+o(1)}\) for \(k\ge4\).
+\item[(ii)] For every fixed real \(p\ge2\) and every multiplicative \(c\) with \(|c_n|\le1\),
+\[
+ \int_0^1|F_c(\theta)|^p\,d\theta\le\frac{\Psi^p}X\,X^{\max(0,\ 1/k-(p-2)(k-2)/(4k))+o(1)} .
+\]
+\end{enumerate}
+\end{theorem}
+
+Cauchy--Schwarz over the at most \(2X\) possible sums gives \(E_+(S(X,y))\ge\Psi^4/(2X)\). For \(|\theta|\le1/(10X)\), the real part of \(e(-X\theta/2)F(\theta)\) is at least \(\Psi\cos(\pi/10)\), since \(|n-X/2|\le X/2\). Integrating on this arc modulo one gives
+\[
+ \int_0^1 |F(\theta)|^p\,d\theta\ge \frac{\cos(\pi/10)^p}{5}\,\frac{\Psi^p}{X}.
+\]
+Thus (i) for \(k\ge4\) and (ii) for each fixed \(p\ge2+4/(k-2)\) are sharp up to \(X^{o(1)}\).
+
+\subsection{Relation to previous work}
+
+\textbf{Energy of smooth numbers.} Harper, Matthiesen and Shparlinski \cite{HMS2026} discuss the history of the problem and prove, throughout \(c\log X\le y\le(\log X)^K\), a saving of \(\exp(-\delta\log X/\log\log X)\) against \(\Psi^3\) \cite[Theorem~1.1]{HMS2026}. Their range reaches below \((\log X)^{1+\epsilon}\), which Corollary~\ref{cor:smooth} does not. Inside \(y=(\log X)^{k}\) with fixed \(k>1\), Corollary~\ref{cor:smooth} gives a power saving. For very small \(y\) the energy is controlled by the work of Bourgain, Garaev, Konyagin and Shparlinski \cite{BGKS2014}, as explained in \cite[\S1.2]{HMS2026}. For large fixed \(k\), Harper's restriction theorem \cite[Theorem~2]{Harper2016} gives \(\int_0^1|F|^p\ll\Psi^p/X\) for \(p>2\) once \(y\ge(\log X)^{C\max(1,1/(p-2))}\), a constant-factor bound that is stronger than Theorem~\ref{thm:energy} in that range. Majeed and Shparlinski \cite[Corollary~1.4]{MajeedShparlinski2026} gave the first explicit power saving in an intermediate range: in our normalization it is \(X^{-(k-12)/(k(k+6))}\) for fixed \(k>12\).
+
+\textbf{Pointwise bounds.} For \((\log X)^3\le y\le X^{1/3}\) and \(Q^2y^3\le X/4\), Harper \cite[Theorem~1]{Harper2016} gives a bound with the saddle point \(\alpha(X,y)\). For fixed \(k>3\) this yields \(|F(\theta)|\le\Psi Q^{-(1-3/k)/2}X^{o(1)}\) in that range. Baker's proof of \cite[Theorem~2]{Baker2021} uses the same factorization, and Majeed and Shparlinski \cite[Lemma~2.3]{MajeedShparlinski2026} record a two-term bound with no upper restriction on \(Q\). We compare its terms in Remark~\ref{rem:MS}. In Harper's argument \cite[proof of Theorem~1]{Harper2016} a factor \(\sqrt{\Psi(2^{j+1}qLy,y)}\) is bounded by \(\sqrt{2^{j+1}qLy}\), that is, the count by its length. Keeping the count instead, and using \(\Psi(U,y)\le U^\alpha X^{o(1)}\), recovers the exponent of Theorem~\ref{thm:pointwise} for \(c_n=1\). The analogous step in Baker's argument \cite[(2.3) and Lemma~2]{Baker2021} gives the same exponent in the range \(Q\le3\sqrt X\). We therefore regard Theorem~\ref{thm:pointwise} for \(c_n=1\) as a refinement of their method rather than a new principle. The proof in \S6 is self-contained and also covers multiplicative coefficients.
+
+\textbf{The local mean square.} Factor dilations on rational arcs for smooth Weyl sums go back at least to Br\"udern and Wooley \cite[\S\S2--4]{BruedernWooley2022}, in the setting of Waring's problem. Theorem~\ref{thm:local} adapts the idea to sums of length \(X\) over very smooth numbers. What is needed here is the density of each smooth factor and an exact accounting of the common factor of \(n\) and \(q\).
+
+\textbf{Product sets.} Zhelezov \cite{Zhelezov2015} proved \(E_+(BB)=o(|B|^6)\) for sets \(B\) of polynomial growth. We do not know of a previous power-saving statement of the kind in Theorem~\ref{thm:products}, which allows two different factor sets and a divisibility hypothesis on one of them only. For sum--product estimates for integers with few prime factors see Hanson, Rudnev, Shkredov and Zhelezov \cite{HRSZ2025}.
+
+The table compares powers of \(X\) saved against \(\Psi^3\), up to \(X^{o(1)}\). The column ``elementary from \cite[Lemma~2.3]{MajeedShparlinski2026}'' is a deduction we make in Remark~\ref{rem:MS}, not a result stated there.
+
+\begin{center}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+\(k\) & \cite[Cor.~1.4]{MajeedShparlinski2026} & elementary from \cite[Lemma~2.3]{MajeedShparlinski2026} & Thm.~\ref{thm:energy} & largest possible\\
+\midrule
+3 & --- & --- & 0.16667 & 0.33333\\
+4 & --- & 0.06250 & 0.25000 & 0.25000\\
+6 & --- & 0.08333 & 0.16667 & 0.16667\\
+13 & 0.00405 & 0.05917 & 0.07692 & 0.07692\\
+20 & 0.01538 & 0.04250 & 0.05000 & 0.05000\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Application}
+
+The companion paper \cite{Colenso2026Mertens} uses Corollary~\ref{cor:smooth}, for subsets of \(S(X,y)\) with \(\log y/\log\log X\) in \([3/2,3]\) (the limiting ratios lie in \([5/3,5/2]\)), to bound high moments of prime Dirichlet polynomials beyond the length of the integration range. There it replaces an appeal to the generalized Riemann hypothesis for Dirichlet \(L\)-functions. That range contains values \(k\le2\), where the explicit Theorem~\ref{thm:energy} does not apply, so the companion paper relies on the qualitative Corollary~\ref{cor:smooth}.
+
+\subsection{What is formally verified}\label{sec:lean}
+
+Everything this paper supplies to the companion paper \cite{Colenso2026Mertens} is checked in Lean, from Bourgain's theorem alone. A Lean~4 development with Mathlib, in the folder \texttt{lean/analysis} of the repository \url{https://github.com/reggiec1000/CC-Mertens-Close-Products} (the Lean files of development commit \texttt{efc47d7}), checks all six main results of this paper (Theorems~\ref{thm:products}, \ref{thm:G}, \ref{thm:local}, \ref{thm:pointwise} and~\ref{thm:energy}, and Corollary~\ref{cor:smooth}) and Lemma~\ref{lem:rankin}. The axiom audit there reports only Lean's standard axioms. It does not discharge the hypothesis named below.
+
+\textbf{Proved outright.} Lemma~\ref{lem:rankin} in full: all three estimates, for every fixed \(k>1\) and every fixed \(C\ge1\). Theorem~\ref{thm:local} for every fixed \(k>1\), uniformly in \(1\le A\le R\le8\sqrt X\) and in the coefficients \(|c_n|\le1\). Theorem~\ref{thm:pointwise} in both forms, for every fixed \(k>2\), uniformly in \(a\), \(q\) and \(\xi\) and in multiplicative coefficients \(|c_n|\le1\), including \(c_n=\mu(n)\). Theorem~\ref{thm:energy}, both parts, for every fixed \(k>2\): part~(i) for all coefficients \(|c_n|\le1\), with both sides of \(E_+(S(X,y))=\Psi^4X^{-1+o(1)}\) for \(k\ge4\), and part~(ii) for every real \(p\ge2\) and multiplicative coefficients \(|c_n|\le1\). Also the divisor closure of \(S(X,y)\) and the divisor near \(\sqrt X\) used in the proof of Corollary~\ref{cor:smooth}.
+
+\textbf{Proved from Bourgain's theorem.} Lemma~\ref{lem:bourgain} is the only hypothesis, stated as an explicit argument and not as an axiom. From it Lean proves Theorem~\ref{thm:products} for every \(0<\sigma<1\), \(K>1+\sigma\) and \(\beta>0\), following \S\S3.1--3.4. The Balog--Szemer\'edi--Gowers step is proved in Lean in the form needed, using Mathlib's Pl\"unnecke--Ruzsa theorem. Lean then proves Theorem~\ref{thm:G} for every \(0<\alpha<1\), uniformly for \(\alpha\) in each interval \([t,1-t]\) with \(0<t\le1/2\). It proves Corollary~\ref{cor:smooth} for every compact interval \(I\subset(1,\infty)\) and every subset of \(S(X,y)\). From the same hypothesis it proves the character-moment estimate of the companion paper, with no RH or GRH input.
+
+\textbf{Where the formal proof differs.} The statements are the same, but two routes differ from the text. For Theorem~\ref{thm:G}, Lean argues quantitatively, with one sufficiently small positive tolerance, in place of the sequence of counterexamples in \S\ref{sec:divisor}. For Theorem~\ref{thm:local}, Lean covers the dilated intervals of \S\ref{sec:local} by whole periods instead of counting their overlaps on the circle. This loses a further factor \(y+64=X^{o(1)}\), which the \(o(1)\) absorbs.
+
+\textbf{Not formalized.} Bourgain's theorem itself, which remains an explicit hypothesis of Theorems~\ref{thm:products} and~\ref{thm:G} and Corollary~\ref{cor:smooth}.
+
+\subsection{AI assistance}\label{sec:ai}
+
+Craig Colenso directed this work. The arguments were developed, checked and written up with two AI systems, GPT (OpenAI) and Claude (Anthropic), which also checked each other's work. GPT wrote the Lean formalization described in \S\ref{sec:lean}. The author reviewed the content and is responsible for the paper.
+
+\subsection{Plan}
+
+Section~2 collects the inputs. Section~3 proves Theorem~\ref{thm:products}. Section~4 proves Theorem~\ref{thm:G} and Corollary~\ref{cor:smooth}. Section~5 proves Theorem~\ref{thm:local}, \S6 proves Theorem~\ref{thm:pointwise} and \S7 proves Theorem~\ref{thm:energy}. Section~8 discusses the scope of the results.
+
+%=====================================================================
+\section{Inputs}
+
+\begin{lemma}[fourth moments]\label{lem:L4}
+For a finite set \(\cA\subset\Z\) and \(|a_n|\le1\),
+\[
+ \int_0^1\Big|\sum_{n\in\cA}a_ne(n\theta)\Big|^4d\theta\le E_+(\cA),
+\]
+with equality when every \(a_n=1\). Consequently \(E_+\) is monotone under inclusion. If \(\cA\) and \(\cA'\) are disjoint, then \(E_+(\cA\cup\cA')^{1/4}\le E_+(\cA)^{1/4}+E_+(\cA')^{1/4}\).
+\end{lemma}
+
+\begin{proof}
+Expanding, only quadruples with \(n_1+n_2=n_3+n_4\) survive the integration, and each carries a product of coefficients of modulus at most one. The last claim is the triangle inequality in \(L^4\).
+\end{proof}
+
+\begin{lemma}[Balog--Szemer\'edi--Gowers and Pl\"unnecke--Ruzsa]\label{lem:BSG}
+Let \(L\ge1\). If a nonempty finite subset \(\cA\) of an abelian group has \(E_+(\cA)\ge|\cA|^3/L\), there is \(\cA'\subset\cA\) with \(|\cA'|\ge L^{-O(1)}|\cA|\) and \(|\cA'+\cA'|\le L^{O(1)}|\cA'|\). If \(|\cA+\cA|\le L|\cA|\), then \(|i\cA-j\cA|\le L^{i+j}|\cA|\) for all positive integers \(i,j\). In particular \(|3\cA|\le|3\cA-\cA|\le L^4|\cA|\).
+\end{lemma}
+
+For the first assertion apply \cite[Theorem~2.31, (i) and (v)]{TaoVu2006} with both sets equal to \(\cA\), and intersect \(\cA\) with the resulting translate of an approximate group. For a version with a written proof, see \cite[Theorem~2.29]{TaoVu2006} together with the Ruzsa covering lemma. The second assertion follows from \cite[Corollary~6.29]{TaoVu2006}. Here \(i\cA\) denotes the \(i\)-fold sumset, while \(d\cdot\cA=\{da:a\in\cA\}\) denotes a dilation.
+
+\begin{lemma}[Bourgain]\label{lem:bourgain}
+Given \(\delta_1,\delta_2>0\) there are \(\epsilon,\gamma>0\) such that for every sufficiently large integer \(q\) the following holds. If \(R\subset\Z/q\Z\) satisfies \(|R|<q^{1-\delta_1}\) and \(|R\bmod z|>z^{\delta_2}\) for every divisor \(z\mid q\) with \(z>q^\epsilon\), then \(|R+R|+|RR|>q^\gamma|R|\).
+\end{lemma}
+
+This is \cite[Theorem~1]{Bourgain2007}, proved in \cite{Bourgain2008}. The modulus is arbitrary and \(R\) may contain nonunits.
+
+\begin{lemma}[counting smooth numbers]\label{lem:rankin}
+Fix \(k>1\), put \(\alpha=1-1/k\) and let \(y=(\log X)^{k+o(1)}\). Then, for every fixed \(C\ge1\),
+\[
+ \Psi(X,y)=X^{\alpha+o(1)},\qquad \Psi(U,y)\le U^\alpha X^{o(1)}\quad(1\le U\le X^C),\qquad \sum_{\substack{l\le X^C\\ P^+(l)\le y}}l^{-\alpha}\le X^{o(1)} .
+\]
+\end{lemma}
+
+\begin{proof}
+Put \(\alpha_X=1-\log\log X/\log y\), so \(\alpha_X=\alpha+o(1)\) and \(y^{1-\alpha_X}=\log X\). Since \(\alpha_X\ge\alpha/2\) for large \(X\), we have \(\log(1-p^{-\alpha_X})^{-1}\ll_\alpha p^{-\alpha_X}\), and partial summation with Chebyshev's bound gives
+\[
+ \log\prod_{p\le y}(1-p^{-\alpha_X})^{-1}\ll_\alpha\sum_{p\le y}p^{-\alpha_X}\ll\frac{y^{1-\alpha_X}}{(1-\alpha_X)\log y}=\frac{\log X}{\log\log X}=o(\log X).
+\]
+Rankin's bound \(\Psi(U,y)\le U^{\alpha_X}\prod_{p\le y}(1-p^{-\alpha_X})^{-1}\) and \(U^{\alpha_X-\alpha}\le X^{C|\alpha_X-\alpha|}=X^{o(1)}\) give the second claim. The third follows in the same way, since the sum is at most \(X^{C|\alpha_X-\alpha|}\prod_{p\le y}(1-p^{-\alpha_X})^{-1}\). For the lower bound let \(m=\lfloor\log X/\log y\rfloor\). The products of \(m\) distinct primes up to \(y\) are distinct members of \(S(X,y)\), and by the prime number theorem there are at least \((\pi(y)/m)^m\) of them. Since \(\log y=(k+o(1))\log\log X\) and \(\log m=(1+o(1))\log\log X\), the logarithm of this number is \(m(k-1+o(1))\log\log X=(\alpha+o(1))\log X\).
+\end{proof}
+
+In particular, uniformly for \(\log y/\log\log X\in[3/2,3]\), we have
+\[
+ \Psi(X,y)\le X^{1-\log\log X/\log y+o(1)} .
+\]
+Indeed, \(\alpha_X\in[1/3,2/3]\) throughout this interval, so the Euler product estimate above is uniform. This is the counting estimate used with Corollary~\ref{cor:smooth} in the companion paper.
+
+We also use the divisor bound \(\tau(n)\le n^{o(1)}\) without comment.
+
+%=====================================================================
+\section{Product sets: proof of Theorem~\ref{thm:products}}
+
+Suppose the theorem fails. Then for each \(j\ge1\) there is a counterexample with \(\eta=\rho=1/j\) and \(N\ge j\). Fix such a sequence. In this section \(o(1)\) refers to \(j\to\infty\) along it, with \(\sigma,K,\beta\) fixed. Thus \(E_+(BC)\ge(NH)^3N^{-o(1)}\) and \eqref{eq:multiples} holds with \(N^{1+o(1)}\) in place of \(N^{1+\eta}\). We derive a contradiction.
+
+\subsection{A modulus with many multiples and few coincidences}
+
+Since \(|BC|\le NH\) and \(E_+(BC)\le|BC|^3\), we have \(|BC|\ge NH\,N^{-o(1)}\). Lemma~\ref{lem:BSG} gives \(A\subset BC\) with
+\begin{equation}\label{eq:A}
+ |A|\ge NH\,N^{-o(1)},\qquad |3A|\le NH\,N^{o(1)} .
+\end{equation}
+For each member of \(A\) choose one representation \(bc\), and regard it as an edge \((b,c)\) of a bipartite graph on \(B\times C\). Call \(q_0\in B\) \emph{heavy} if it has at least \(|A|/(2N)\) edges. The other vertices of \(B\) carry fewer than \(|A|/2\) edges, and every degree is at most \(H\), so there are at least \(|A|/(2H)\ge N^{1-o(1)}\) heavy vertices.
+
+Put \(\lambda=\min(\beta,\sigma/(2K))\). For each integer \(t\ne0\) with \(|t|\le N^K\), by \eqref{eq:multiples},
+\[
+ \sum_{b\in B}(b,t)^\lambda\le\sum_{d\mid|t|}d^\lambda\,\#\{b\in B:d\mid b\}\le N^{1+o(1)}\sum_{d\mid|t|}d^{\lambda-\beta}\le N^{1+o(1)} .
+\]
+Let \(S\) be \(B\) or \(C\). Summing over \(s\ne s'\) in \(S\), the average over \(q_0\in B\) of \(\sum_{s\ne s'\in S}(q_0,s-s')^\lambda\) is at most \(|S|^2N^{o(1)}\). The diagonal \(s=s'\) contributes \(|S|q_0^\lambda\le|S|N^{K\lambda}\le|S|N^{\sigma/2}\le|S|^2\), because \(|S|\ge N^\sigma\). Similarly
+\[
+ \sum_{q_0\in B}\#\{(b,b')\in B^2:\ b\equiv b'\pmod{q_0}\}\le N^2+\sum_{b\ne b'}\tau(|b-b'|)\le N^{2+o(1)} .
+\]
+Normalize the three quantities by \(|B|^2\), \(|C|^2\) and \(N\). Their averages over \(q_0\in B\) are \(N^{o(1)}\), and the heavy vertices form a proportion \(N^{-o(1)}\) of \(B\). So some heavy \(q_0\) satisfies simultaneously
+\begin{align}
+ \sum_{s,s'\in S}(q_0,s-s')^\lambda&\le|S|^2N^{o(1)}\qquad(S=B,C),\label{eq:gcdsum}\\
+ \#\{(b,b')\in B^2:\ b\equiv b'\pmod{q_0}\}&\le N^{1+o(1)} .\label{eq:congB}
+\end{align}
+We fix this \(q_0\).
+
+\subsection{A small sumset with many dilations}
+
+Partition the vertices \(c\in C\) by \(g=(c,q_0)\). There are \(\tau(q_0)=N^{o(1)}\) classes, so one class \(C_*\) carries at least \(NH\,N^{-o(1)}\) edges. Since degrees on the right are at most \(N\), \(|C_*|\ge HN^{-o(1)}\). For \(c,c'\in C_*\) we have \(g\mid(q_0,c-c')\), so \eqref{eq:gcdsum} for \(S=C\) gives \(g^\lambda|C_*|^2\le H^2N^{o(1)}\), and hence \(g=N^{o(1)}\). Put
+\[
+ q=q_0/g\ge N^{1+\sigma-o(1)},\qquad u_c\equiv c/g\pmod q\quad(c\in C_*).
+\]
+Each \(u_c\) is a unit modulo \(q\). Each class modulo \(q\) is the union of \(g\) classes modulo \(q_0\), so by Cauchy--Schwarz \eqref{eq:congB} holds also modulo \(q\), with an extra factor \(g=N^{o(1)}\).
+
+In \(\Z/q\Z\) let \(E=\{bu_c:\ (b,c)\text{ an edge with }c\in C_*\}\). For each residue \(e\in E+E\) choose a sum \(bc+b'c'\in A+A\), over two edges at \(C_*\), with \((bc+b'c')/g\equiv e\pmod q\). These sums are divisible by \(g\), and their quotients by \(g\) are distinct modulo \(q\), so the chosen sums are distinct modulo \(q_0=gq\). Add to each of them the set of products \(q_0c\) on the edges at \(q_0\). These are at least \(|A|/(2N)\) multiples of \(q_0\) in \(A\), so the translates are disjoint subsets of \(3A\). By \eqref{eq:A},
+\begin{equation}\label{eq:EE}
+ |E|\le|E+E|\le\frac{2N\,|3A|}{|A|}\le N^{1+o(1)} .
+\end{equation}
+
+Let \(B_c\) be the set of neighbours of \(c\). By Cauchy--Schwarz,
+\[
+ \sum_{c_0,c\in C_*}|B_{c_0}\cap B_c|=\sum_{b\in B}\#\{c\in C_*:\ b\in B_c\}^2\ge\frac1N\Big(\sum_{c\in C_*}|B_c|\Big)^2\ge NH^2N^{-o(1)} .
+\]
+Take \(c_0\) with at least the average row sum, and let \(C_1\subset C_*\) be the set of \(c\) whose entry is at least half the mean of that row. Since entries are at most \(N\), we get \(|C_1|\ge HN^{-o(1)}\) and \(|B_{c_0}\cap B_c|\ge N^{1-o(1)}\) for \(c\in C_1\). By \eqref{eq:congB} modulo \(q\) and Cauchy--Schwarz, a set of \(N^{1-o(1)}\) members of \(B\) meets at least \(N^{1-o(1)}\) residue classes modulo \(q\). Hence
+\[
+ F=\{bu_{c_0}:\ b\in B_{c_0}\}\subset E\qquad\text{has}\qquad N^{1-o(1)}\le|F|\le N^{1+o(1)} .
+\]
+Put \(D=\{u_c/u_{c_0}:\ c\in C_1\}\subset(\Z/q\Z)^\times\). For \(d=u_c/u_{c_0}\in D\) and \(b\in B_{c_0}\cap B_c\) we have \(bu_c=d\cdot(bu_{c_0})\in E\cap d\cdot E\), so \(|E\cap d\cdot E|\ge N^{1-o(1)}\) (by \eqref{eq:congB} modulo \(q\) and Cauchy--Schwarz, as for \(F\)). For each \(s\in E+d\cdot E\) fix \(s=x+y\) with \(x\in E\), \(y\in d\cdot E\). The map \((s,w)\mapsto(x+w,y-w)\), for \(w\in E\cap d\cdot E\), is injective into \((E+E)\times d\cdot(E-E)\). With \eqref{eq:EE} and Lemma~\ref{lem:BSG},
+\begin{equation}\label{eq:dil}
+ |E+d\cdot E|\le\frac{|E+E|\,|E-E|}{|E\cap d\cdot E|}\le N^{1+o(1)}\qquad(d\in D).
+\end{equation}
+
+Finally let \(z\mid q\). If \(c,c'\in C_1\) give the same ratio modulo \(z\), then \(z\mid c-c'\), and \(z\mid q_0\). So \eqref{eq:gcdsum} for \(S=C\) bounds the number of such ordered pairs by \(H^2N^{o(1)}z^{-\lambda}\), and Cauchy--Schwarz gives
+\begin{equation}\label{eq:proj}
+ |D\bmod z|\ge\frac{|C_1|^2}{H^2N^{o(1)}z^{-\lambda}}\ge z^\lambda N^{-o(1)} .
+\end{equation}
+
+\subsection{Growing the set of dilations}
+
+Let \(D_0=D\) and \(D_{i+1}=D_i\cup(D_i+D_i)\cup(D_iD_i)\). We claim that for each fixed \(i\), \eqref{eq:dil} holds for all \(d\in D_i\). Suppose \(|E+d\cdot E|\le N^{1+o(1)}\). A maximal disjoint family of translates \(v+E\) with \(v\in d\cdot E\) lies in \(E+d\cdot E\), so its set of centres \(U_d\) has \(|U_d|\le N^{o(1)}\), and by maximality \(d\cdot E\subset U_d+E-E\). Hence
+\[
+ (d+d')\cdot E\subset U_d+U_{d'}+2E-2E,\qquad (dd')\cdot E\subset d\cdot U_{d'}+U_d-U_d+2E-2E .
+\]
+Adding \(E\) and using Lemma~\ref{lem:BSG} proves the claim. No inverses are needed. Since the bound for \(d\in D_i\) is uniform in \(d\), and the iteration below stops after at most \(1/\gamma+1\) steps, only boundedly many \(o(1)\) losses accumulate.
+
+Apply Lemma~\ref{lem:bourgain} with \(\delta_1=\sigma/(4K)\) and \(\delta_2=\lambda/2\), and let \(\epsilon,\gamma\) be the resulting constants. Every \(D_i\) contains \(D\), so by \eqref{eq:proj} and \(q\ge N^{1+\sigma-o(1)}\), \(|D_i\bmod z|>z^{\delta_2}\) whenever \(z\mid q\) and \(z>q^\epsilon\). While \(|D_i|<q^{1-\delta_1}\), Lemma~\ref{lem:bourgain} gives \(|D_{i+1}|>q^\gamma|D_i|/2\). So after a number of steps bounded in terms of \(\sigma,K,\beta\) we reach a set \(D_*\) with
+\begin{equation}\label{eq:Dstar}
+ |D_*|\ge q^{1-\delta_1}\ge N^{1+3\sigma/4-o(1)},\qquad |F+d\cdot F|\le N^{1+o(1)}\quad(d\in D_*).
+\end{equation}
+Here \((1+\sigma)(1-\sigma/(4K))\ge1+3\sigma/4\) because \(K>1+\sigma\), and \(F+d\cdot F\subset E+d\cdot E\).
+
+\subsection{Counting collisions}
+
+For each \(d\in D_*\), Cauchy--Schwarz and \eqref{eq:Dstar} give at least \(|F|^4/|F+d\cdot F|\ge N^{3-o(1)}\) solutions \((x,y,x',y')\in F^4\) of
+\[
+ x+dy\equiv x'+dy'\pmod q .
+\]
+We bound the total over \(d\in D_*\) from above. Since \(u_{c_0}\) is a unit and \(q\mid q_0\), \eqref{eq:gcdsum} for \(S=B\) gives \(\sum_{y,y'\in F}(q,y-y')^\lambda\le N^{2+o(1)}\). Hence at most \(N^{2-\lambda\sigma/4+o(1)}\) pairs \((y,y')\) have \((q,y-y')>N^{\sigma/4}\), and for these, \(x\) determines \(x'\). They contribute at most \(N^{3-\lambda\sigma/4+o(1)}\) solutions for each \(d\). For every other quadruple the congruence \(d(y-y')\equiv x'-x\) has at most \((q,y-y')\le N^{\sigma/4}\) solutions \(d\). On average over \(D_*\) these quadruples contribute at most
+\[
+ \frac{|F|^4N^{\sigma/4}}{|D_*|}\le N^{3-\sigma/2+o(1)} .
+\]
+Both bounds save a fixed power of \(N\) against \(N^{3-o(1)}\). This contradiction proves Theorem~\ref{thm:products}. \qed
+
+\begin{remark}\label{rem:hypotheses}
+The three hypotheses are needed. If \(B=C=[1,N]\), \eqref{eq:multiples} holds with \(\beta=1\), but the size condition on \(B\) fails. Then \(BC\subset[1,N^2]\) has \(N^{2-o(1)}\) members, and Cauchy--Schwarz gives \(E_+(BC)\ge N^{6-o(1)}\). For \(K=3\), dilating \(B\) by \(D=\lceil N^{1+\sigma}\rceil\) restores the size condition for large \(N\) and preserves the additive energy, but \eqref{eq:multiples} fails at \(d=D\) for \(\beta=1\) and any sufficiently small fixed \(\eta>0\). If \(C=\{1\}\) (so \(H=1<N^\sigma\)) and \(B\) is a block of \(N\) consecutive integers near \(N^2\), then \eqref{eq:multiples} holds with \(K=3\) and \(\beta=\tfrac13\), but \(E_+(BC)\asymp N^3=(NH)^3\).
+\end{remark}
+
+%=====================================================================
+\section{Divisor-closed sets and smooth numbers}\label{sec:divisor}
+
+\begin{proof}[Proof of Theorem~\ref{thm:G}]
+Suppose the theorem fails for some fixed \(\alpha\). Then there is a sequence of counterexamples with \(\eta_0=\rho=1/j\) and \(X\ge j\), so that \(E_+(\cA)\ge X^{3\alpha-o(1)}\). The members of \(\cA\) up to \(\sqrt X\) number at most \(X^{\alpha/2+o(1)}\), so their energy is at most \(X^{3\alpha/2+o(1)}\). By Lemma~\ref{lem:L4} the remaining part \(\cA^+\) has \(E_+(\cA^+)\ge X^{3\alpha-o(1)}\). Put
+\[
+ B=S\cap(\sqrt X\,X^{-\eta_0},\sqrt X],\qquad C=S\cap[1,\sqrt X\,X^{\eta_0}].
+\]
+Each \(n\in\cA^+\) is \(n=bc\) with \(b\) the given divisor and \(c=n/b\le\sqrt X\,X^{\eta_0}\). Both lie in \(S\) by divisor closure, so \(\cA^+\subset BC\). The hypothesis gives \(|B|,|C|\le X^{\alpha/2+o(1)}\). Since \(X^{3\alpha-o(1)}\le E_+(BC)\le(|B||C|)^3\), in fact
+\[
+ N=|B|=X^{\alpha/2+o(1)},\qquad H=|C|=X^{\alpha/2+o(1)} .
+\]
+For \(d\le\sqrt X\), the map \(b\mapsto b/d\) sends the multiples of \(d\) in \(B\) injectively into \(S\cap[1,\sqrt X/d]\), so
+\[
+ \#\{b\in B:\ d\mid b\}\le(\sqrt X/d)^\alpha X^{o(1)}=N^{1+o(1)}d^{-\alpha},
+\]
+and there are no multiples for \(d>\sqrt X\). Take \(\beta=\alpha\), \(\sigma=\tfrac12\min(1,1/\alpha-1)\) and \(K=1/\alpha+1\). Then \(B\subset[N^{1/\alpha-o(1)},N^{1/\alpha+o(1)}]\subset[N^{1+\sigma},N^K]\), \(C\subset[1,N^K]\) and \(H=N^{1+o(1)}\ge N^\sigma\) for large \(X\), and \eqref{eq:multiples} holds with any fixed \(\eta>0\). Theorem~\ref{thm:products} gives \(E_+(BC)\le(NH)^3N^{-\rho'}=X^{3\alpha-\alpha\rho'/2+o(1)}\) with a fixed \(\rho'>0\). This contradicts the lower bound.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:smooth}]
+By monotonicity (Lemma~\ref{lem:L4}) it suffices to take \(\cA=S(X,y)\). Suppose no fixed saving works for some compact \(I\). Then there is a sequence along which \(E_+(S(X,y))\ge\Psi(X,y)^3X^{-o(1)}\), and passing to a subsequence, \(\log y/\log\log X\to k\in I\). Put \(\alpha=1-1/k\). The set \(S=S(X,y)\) is divisor-closed, and \(|S\cap[1,U]|=\Psi(U,y)\le U^\alpha X^{o(1)}\) and \(\Psi(X,y)=X^{\alpha+o(1)}\) by Lemma~\ref{lem:rankin}. If \(n\in S\) exceeds \(\sqrt X\), multiply its prime factors in increasing order until the next factor would take the product above \(\sqrt X\). The product is a divisor in \((\sqrt X/y,\sqrt X]\subset(\sqrt X\,X^{-\eta_0},\sqrt X]\) for large \(X\), since \(y=X^{o(1)}\). Theorem~\ref{thm:G} then gives \(E_+(S(X,y))\le X^{3\alpha-\rho}=\Psi^3X^{-\rho+o(1)}\) with the fixed \(\rho=\rho(\alpha)\), a contradiction.
+\end{proof}
+
+%=====================================================================
+\section{The local mean square: proof of Theorem~\ref{thm:local}}\label{sec:local}
+
+Fix \(k>1\), \(y=(\log X)^{k+o(1)}\) and coefficients \(|c_n|\le1\). Let \(1\le A\le R\le8\sqrt X\) and put
+\[
+ B=\frac X{AR}\ \ge\ \frac1{64}.
+\]
+Since \(B^{2\alpha-1}(AR)^\alpha=X^{2\alpha-1}(AR)^{1-\alpha}\), we must show \(\cL(A,R)\le B^{2\alpha-1}(AR)^\alpha X^{o(1)}\). All bounds below are uniform in \(A\), \(R\) and the coefficients. All factors \(\tau(q)\) with \(q\le8\sqrt X\), and all fixed powers of \(y\), are \(X^{o(1)}\).
+
+\textbf{The stopping rule.} Fix \(q\) with \(A/2<q\le A\). For \(n\in S(X,y)\) list its prime factors in increasing order, with repetition, and form the products of initial segments, starting with \(m=1\). Let \(m\) be the first of these products with
+\[
+ m/(m,q)\ge B,
+\]
+if there is one. Passing from one product \(m'\) to the next, \(m'p\), the ratio \(m'/(m',q)\) is either unchanged or multiplied by \(p\), because \((m'p,q)\) equals \((m',q)\) or \(p(m',q)\). We split \(F_c(a/q+\beta)\) into the terms with no such \(m\) and the rest, and use \(|u+v|^2\le2|u|^2+2|v|^2\).
+
+\textbf{No crossing.} Then \(n/(n,q)<B\), so this part is empty when \(B\le1\). Otherwise \(n=hw\) with \(h\mid q\) and \(w<B\) smooth, so it has at most \(\tau(q)\Psi(B,y)\le B^\alpha X^{o(1)}\) terms. The total length of the arcs in \(\cL(A,R)\) is \(O(A^2\cdot R/(AX))=O(1/B)\). So this part contributes at most \(B^{2\alpha-1}X^{o(1)}\).
+
+\textbf{Crossing.} Let \(m\) be the first crossing and write \(g=(m,q)\), \(m=gu\), \(q=gr\). Then \((u,r)=1\) and \(u=m/(m,q)\ge B\). The previous product had ratio below \(B\), and the last step multiplied the ratio by at most \(y\), so \(u<yB\). When \(m=1\) we have \(u=1\le64B\). In all cases
+\[
+ B\le u\le(y+64)B,\qquad n=gud\quad\text{with}\quad d\le\frac X{gu}\le\frac{AR}g .
+\]
+For fixed \(q\), Cauchy--Schwarz over the at most \(\tau(q)\) divisors \(g\mid q\) reduces the task to bounding, for each \(g\), the sum over \(q=gr\) of the squared norms of the terms with that \(g\), at a cost \(X^{o(1)}\).
+
+\textbf{The list of cofactors does not depend on \(q\).} Fix smooth \(g\) and \(u\) and put \(m=gu\). The product \(m\) is an initial product of \(n=md\) exactly when \(P^-(d)\ge P^+(m)\), ties allowed. The earlier initial products of \(n\) are then the initial products of \(m\). So whether the first crossing of \(n\) occurs at \(m\), with \((m,q)=g\), is a condition on \(m\) and \(q\) alone. When it holds, the corresponding \(n\) are exactly \(n=gud\) with \(d\) in the list of smooth \(d\le X/(gu)\) with \(P^-(d)\ge P^+(gu)\). This list depends only on \(g\) and \(u\). So, with
+\[
+ P_{g,u}(v)=\sum_{d}c_{gud}\,e(dv),
+\]
+the terms of \(F_c(a/q+\beta)\) with first crossing at \(gu\) sum to \(\mathbf 1_{g,u}(q)\,P_{g,u}(au/r+gu\beta)\), where \(\mathbf 1_{g,u}(q)\) indicates the condition. Each \(n\) has at most one first crossing.
+
+\textbf{One value of \(u\).} The condition forces \((u,r)=1\), so \(a\mapsto au\) permutes the reduced residues modulo \(r\). Each reduced residue modulo \(r\) has at most \(g\) reduced lifts modulo \(q=gr\). The substitution \(v=au/r+gu\beta\) has \(d\beta=dv/(gu)\). Discarding the indicator by positivity after the permutation, the squared norm of the terms with this \(u\), summed over \(q=gr\), is at most
+\[
+ \frac1u\sum_{A/(2g)<r\le A/g}\ \sideset{}{^*}\sum_{a'\bmod r}\int_{|v-a'/r|\le2guR/(AX)}|P_{g,u}(v)|^2\,dv .
+\]
+Distinct reduced fractions \(a'/r\) with \(r\le A/g\), and their integer translates, are at least \(g^2/A^2\) apart. The radius is at most \(2g(y+64)B\,R/(AX)=2(y+64)g/A^2\). So each point of the circle lies in at most \(1+4(y+64)/g\) of the intervals, and by Parseval and Lemma~\ref{lem:rankin} the display is at most
+\[
+ \frac{O(y)}u\int_0^1|P_{g,u}|^2\le\frac{O(y)}u\,\Psi(AR/g,y)\le\frac1u\Big(\frac{AR}g\Big)^\alpha X^{o(1)} .
+\]
+
+\textbf{Summing over \(u\) and \(g\).} By the triangle inequality in this \(L^2\) norm and Lemma~\ref{lem:rankin},
+\[
+ \sum_{\substack{B\le u\le(y+64)B\\ P^+(u)\le y}}u^{-1/2}\le\max(1,B)^{-1/2}\,\Psi((y+64)B,y)\le B^{\alpha-1/2}X^{o(1)} .
+\]
+So the squared norm for fixed \(g\) is at most \(B^{2\alpha-1}(AR/g)^\alpha X^{o(1)}\). Since \(g\mid m\), \(g\) is smooth, and \(\sum_{g\le A,\,P^+(g)\le y}g^{-\alpha}\le X^{o(1)}\) by Lemma~\ref{lem:rankin}. Adding the part with no crossing proves Theorem~\ref{thm:local}. \qed
+
+\begin{remark}
+No coprimality between \(d\) and \(q\) is needed. The stopping rule takes \(g=(m,q)\) from the prefix \(m\). The cofactor \(d\) may share further prime factors with \(q\). The proof works for every fixed \(k>1\), although the applications in \S7 need \(k>2\).
+\end{remark}
+
+%=====================================================================
+\section{The pointwise bound: proof of Theorem~\ref{thm:pointwise}}
+
+Fix \(k>2\), so \(\alpha>\tfrac12\). Let \(\theta=a/q+\xi\) with \((a,q)=1\) and \(Q=q(1+X|\xi|)\le3\sqrt X\), and put \(T=\max(1,X/Q^2)\le9X/Q^2\).
+
+\begin{lemma}[smooth numbers in a phase arc]\label{lem:arc}
+For every arc \(I\) of length \(1/Q\) on \(\mathbb R/\Z\),
+\[
+ \#\{m\le Xy/Q:\ P^+(m)\le y,\ \theta m\bmod1\in I\}\le T^\alpha X^{o(1)} .
+\]
+\end{lemma}
+
+\begin{proof}
+Fix a real lift \([\lambda,\lambda+1/Q]\) of \(I\). For a counted \(m\) choose \(j\in\Z\) with \(\theta m-j\) in the lift and put \(r=am-qj\). Then \(r+q\xi m\in[q\lambda,q\lambda+q/Q]\). Since \(m\le Xy/Q\) and \(qX|\xi|\le Q\), we have \(q|\xi|m\le y\). So \(r\) lies in an interval of length at most \(1+2y\), and each value of \(r\) fixes \(m\) modulo \(q\). If \(Q>2q\), then \(|\xi|\ge Q/(2qX)\) and \(m\) lies in an interval of length \(1/(Q|\xi|)\le2qX/Q^2\). Otherwise the whole range has length \(Xy/Q\le2yqT\). For each of the \(O(1+y)\) possible integers \(r\), the corresponding \(m\) therefore lie in one residue class and in one interval of length at most \(2yqT\).
+
+Fix \(r\) and its class, let \(g=(m,q)\), which is constant on it, and \(u=m/g\). Then \(u\) is fixed modulo \(q/g\) and coprime to it. There are at most \(\Psi(T,y)\) values \(u\le T\). If \(u>T\), multiply the prime factors of \(u\) in increasing order until the next factor would take the product above \(T\). The product \(\ell\) lies in \((T/y,T]\), so there are at most \(\Psi(T,y)\) choices of \(\ell\). Since \(\ell\) is invertible modulo \(q/g\), the quotient \(u/\ell\) is fixed modulo \(q/g\), and it lies in an interval of length at most \(2yqT/(g\ell)\le2y^2q/g\). This allows \(O(1+y^2)\) values. Altogether the count is \(O((1+y)^3)\Psi(T,y)\le T^\alpha X^{o(1)}\) by Lemma~\ref{lem:rankin}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:pointwise}]
+If \(Q\le y\) the trivial bound \(|F_c|\le\Psi=X^{\alpha+o(1)}\) suffices, since \(Q^{1/2-\alpha}\ge y^{1/2-\alpha}=X^{-o(1)}\). Assume \(Q>y\). The terms with \(n\le Q/y\) contribute at most \(Q^\alpha X^{o(1)}\), which is admissible because \(Q^{2\alpha-1/2}\le(3\sqrt X)^{2\alpha-1/2}\ll X^{\alpha-1/4}\).
+
+For each remaining \(n\), multiply its prime factors in increasing order, with repetition, until the product \(d\) first exceeds \(Q/y\). Write \(n=dm\) and \(p=P^+(d)\). Then
+\[
+ Q/y<d\le Q,\qquad d/p\le Q/y,\qquad P^-(m)\ge p,\qquad dm\le X,
+\]
+and conversely these conditions determine the first crossing, repeated primes included. Group the terms by \(p\le y\) and by the exponents \(s=v_p(d)\ge1\) and \(t=v_p(m)\ge0\). There are \(O(y\log^2X)=X^{o(1)}\) groups. In a group,
+\[
+ c_{dm}=c_{d/p^s}\,c_{p^{s+t}}\,c_{m/p^t},
+\]
+because the three arguments are pairwise coprime. So each group has the form
+\[
+ \sum_d\sum_m a_db_m\,e(dm\theta)\,\mathbf 1_{dm\le X},\qquad |a_d|,|b_m|\le1,
+\]
+where \(d\) runs over at most \(\Psi(Q,y)\le Q^\alpha X^{o(1)}\) integers and \(m\) over a set \(\cM\) of smooth integers up to \(Xy/Q\) that does not depend on \(d\).
+
+Apply Cauchy--Schwarz over \(d\), and then extend the sum of squares to all \(1\le d\le Q\):
+\[
+ |\text{group}|^2\le Q^\alpha X^{o(1)}\sum_{d\le Q}\Big|\sum_{m\in\cM,\ m\le X/d}b_m\,e(dm\theta)\Big|^2 .
+\]
+Expanding, a pair \(m,m'\) contributes a geometric sum over an initial interval of \(d\le Q\), of modulus at most \(\min(Q,\|\theta(m-m')\|^{-1})\). For fixed \(m\), split the \(m'\) according to the arc of length \(1/Q\) at distance about \(j/Q\) from \(\theta m\) that contains \(\theta m'\). Lemma~\ref{lem:arc} bounds each arc by \(T^\alpha X^{o(1)}\), so the sum over \(m'\) is \(O(Q\log2Q)\,T^\alpha X^{o(1)}\). There are at most \(\Psi(Xy/Q,y)\le(X/Q)^\alpha X^{o(1)}\) values of \(m\). Hence
+\[
+ |\text{group}|^2\le X^{o(1)}Q^\alpha(X/Q)^\alpha\,Q\,(9X/Q^2)^\alpha=X^{2\alpha+o(1)}Q^{1-2\alpha} .
+\]
+Summing over the groups proves the theorem.
+\end{proof}
+
+\begin{remark}
+For \(c_n=\mu(n)\) one can instead restrict to \(P^-(m)>p\) and use \(\mu(dm)=\mu(d)\mu(m)\), since the other terms vanish. For arbitrary bounded coefficients the bilinear structure is lost, and no pointwise bound of this kind can hold, since the coefficients may cancel the phase.
+\end{remark}
+
+%=====================================================================
+\section{Energy and moments: proof of Theorem~\ref{thm:energy}}
+
+Fix \(k>2\). For each \(\theta\in[0,1)\) Dirichlet's theorem gives a reduced \(a/q\) with \(q\le\sqrt X\) and \(|\theta-a/q|\le1/(q\sqrt X)\). Fix such a choice for every \(\theta\), measurably, and put \(Q=q(1+X|\theta-a/q|)\le2\sqrt X\). Let \(R\) and \(A\) be the powers of \(2\) with \(Q\in(R/2,R]\) and \(q\in(A/2,A]\). Then \(A\le R\le8\sqrt X\) and \(|\theta-a/q|\le Q/(qX)\le2R/(AX)\). Let \(\cA_R\) be the set of \(\theta\) with a given \(R\). By Theorem~\ref{thm:local}, summed over the dyadic \(A\le R\),
+\begin{equation}\label{eq:arcmass}
+ \int_{\cA_R}|F_c|^2\le X^{2\alpha-1+o(1)}R^{2(1-\alpha)}=\frac{\Psi^2}X\,R^{2/k}X^{o(1)} .
+\end{equation}
+On \(\cA_R\) we have \(Q>R/2\), and since \(\alpha>\tfrac12\), Theorem~\ref{thm:pointwise} gives, for multiplicative \(c\),
+\begin{equation}\label{eq:sup}
+ |F_c(\theta)|\le\Psi\,R^{-(k-2)/(2k)}X^{o(1)}\qquad(\theta\in\cA_R).
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:energy}]
+(ii) Multiply \eqref{eq:arcmass} by the \((p-2)\)-th power of \eqref{eq:sup}. The contribution of \(\cA_R\) is at most
+\[
+ \frac{\Psi^p}X\,R^{\,2/k-(p-2)(k-2)/(2k)}X^{o(1)} .
+\]
+There are \(O(\log X)\) values of \(R\), all in \([1,8\sqrt X]\). The exponent of \(R\) is nonpositive exactly when \(p\ge2+4/(k-2)\), and otherwise the largest value comes from \(R\asymp\sqrt X\). This gives (ii).
+
+(i) Lemma~\ref{lem:L4} gives the first inequality. For the second take \(c_n=1\) and \(p=4\) in (ii). The exponent of \(R\) is \((4-k)/k\). For \(k\ge4\) the bound is \(\Psi^4X^{-1+o(1)}=\Psi^3X^{-1/k+o(1)}\). For \(2<k<4\) it is \((\Psi^4/X)X^{(4-k)/(2k)+o(1)}=\Psi^3X^{-(k-2)/(2k)+o(1)}\), using \(\Psi=X^{1-1/k+o(1)}\). The two exponents agree at \(k=4\).
+\end{proof}
+
+\begin{remark}[Bounded coefficients at even moments]
+For every even \(p=2r\), part~(ii) also holds for arbitrary coefficients of modulus at most one. Indeed, expanding the moment and taking absolute values term by term gives \(\int_0^1|F_c|^{2r}\le\int_0^1|F|^{2r}\). For \(p\) between consecutive even integers, H\"older interpolation preserves the exponent in (ii) whenever \(2+4/(k-2)\) is outside the open interval between them, since the exponent is then affine in \(p\). In particular, for \(k=2+2/j\) with \(j\) a positive integer, including \(k=3,4\), part~(ii) holds for every fixed real \(p\ge2\) and every such coefficient sequence.
+\end{remark}
+
+\begin{remark}\label{rem:MS}
+For fixed \(k>3\), the two terms in \cite[Lemma~2.3]{MajeedShparlinski2026}, after removing a common factor \(\Psi X^{o(1)}\), are \(Q^{-(k-3)/(2k)}\) and \((QX^{-1+1/k})^{1/2}\). On our arcs the ratio of the second to the first is
+\[
+ Q^{1-3/(2k)}X^{-1/2+1/(2k)}\ll X^{-1/(4k)}
+ \qquad(Q\le 3\sqrt X).
+\]
+Using this estimate for \(c_n=1\) in place of Theorem~\ref{thm:pointwise}, the same argument gives \(E_+(S(X,y))\le\Psi^3X^{-\min(1/k,(k-3)/(2k))+o(1)}\), optimal in the exponent for \(k\ge5\). Without Theorem~\ref{thm:local}, enlarge the numerators to all residues modulo each \(q\le R\) and use \(|\theta-a/q|\le R/(qX)\). Orthogonality gives
+\[
+ \int_{\cA_R}|F|^2\le \frac{2R}X
+ \sum_{m,n\in S(X,y)}\sum_{\substack{q\le R\\q\mid m-n}}1
+ \le \frac{2R}X\big(R\Psi+\Psi^2X^{o(1)}\big).
+\]
+Here \(R\le8\sqrt X\le\Psi\) for large \(X\). Taking the minimum with the global bound \(\Psi\) and multiplying by \(\Psi^2 R^{-(k-3)/k}X^{o(1)}\), the two bounds meet at \(R=X/\Psi=X^{1/k+o(1)}\). This saves \((k-3)/k^2\) in the exponent. This is the column of the table in \S1.3.
+\end{remark}
+
+%=====================================================================
+\section{Scope}
+
+\textbf{Uniformity in \(k\).} The saving in Corollary~\ref{cor:smooth} is uniform only on compact subsets of \((1,\infty)\). It gives nothing uniform as \(k\to1\), where the results of \cite{HMS2026} apply. Our argument gives no explicit value of the saving.
+
+\textbf{Explicit savings for \(1<k\le2\).} Theorem~\ref{thm:local} holds for every \(k>1\), but the pointwise bound of Theorem~\ref{thm:pointwise} is trivial for \(k\le2\). An explicit power saving in the energy for \(1<k\le2\) remains open as far as we know.
+
+\textbf{Exponent versus constant.} For \(k\ge4\) Theorem~\ref{thm:energy} identifies the exponent of \(X\), with a loss \(X^{o(1)}\). For sufficiently large fixed \(k\), Harper's restriction estimate \cite[Theorem~2]{Harper2016} gives the order of magnitude itself.
+
+\textbf{Frequency zero.} At \(\theta=0\) we have \(F_\mu(0)=\sum_{n\in S(X,y)}\mu(n)\). Theorem~\ref{thm:pointwise} gives only a trivial estimate there, since \(Q=1\) for the approximation \(0/1\). The unrestricted sum \(M(X)=\sum_{n\le X}\mu(n)\) also includes integers having a prime factor greater than \(y\).
+
+\bibliographystyle{amsplain}
+\bibliography{references_v1.0.1}
+
+\end{document}

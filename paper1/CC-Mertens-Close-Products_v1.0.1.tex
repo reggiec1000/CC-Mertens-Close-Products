@@ -1,0 +1,1049 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{longtable,booktabs,array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\setlength{\emergencystretch}{3em}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\numberwithin{equation}{section}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\newtheorem{conjecture}[lemma]{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\E}{\mathbb E}
+
+\title{Moments beyond length $T$ by counting close prime products,\\ and a bound for the Mertens function}
+\author{Craig Colenso\\ \texttt{craigcolenso@gmail.com}}
+\date{Version 1.0.1 --- 16 December 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+\textbf{Preprint, version 1.0.1, 16 December 2026, \doi{10.5281/zenodo.25299932}. Not yet peer reviewed.}
+
+\smallskip
+\textbf{Main result.} Assuming only the Riemann hypothesis (RH),
+\[
+ |M(x)|\le\sqrt x\,\exp\Big((C_*+o(1))\frac{\sqrt{\log x}}{(\log\log x)^{3/2}}\Big),
+ \qquad C_*=3.7294531\ldots
+\]
+The bound of Bui, Florea and Heycock (October 2026) has the exponent \(\sqrt{\log x}/(\log\log x)^{1/2}\).
+
+\smallskip
+\textbf{AI assistance.} Section~1.6 describes the use of AI.
+
+\smallskip
+\textbf{Formal verification.} Lean~4 derives Theorem~\ref{thm:main}, with the coefficient \(C_*\) (\(3.72945314<C_*<3.72945315\)), and Corollary~\ref{cor:shellbound} from six hypotheses: RH, which the theorem assumes, and five published or classical results that are not formalized. These are Bourgain's sum--product theorem, the multiplicative large sieve, Pascadi's triple-convolution estimate, and two classical estimates for sums over the zeros of \(\zeta\). No result of this paper or of the companion paper is assumed. See \S1.4 for what is and is not formalized, and where the formal proof takes a slightly different route. The Lean code is at \url{https://github.com/reggiec1000/CC-Mertens-Close-Products}.\\[2pt]
+\textbf{On RH.} Proofs of RH have been announced with Lean~4 formalizations (November and December 2026). They are not yet peer reviewed. We keep RH as an explicit hypothesis; see \S1.5.
+}}
+
+\vspace{1.5em}
+\begin{abstract}
+Assuming the Riemann hypothesis, we prove that the Mertens function satisfies
+\[
+ |M(x)|\le\sqrt x\,\exp\Big((C_*+o(1))\,\frac{\sqrt{\log x}}{(\log\log x)^{3/2}}\Big),\qquad C_*=3.7294531\ldots
+\]
+The bound of Bui, Florea and Heycock has \((\log\log x)^{1/2}\) in place of \((\log\log x)^{3/2}\). We bound the first absolute inverse moment of \(\zeta\) on the line \(\Re z=\tfrac12+1/Y\) through tail estimates for \(-\log|\zeta|\) at each deviation level. The new input is an unconditional bound for high moments of prime Dirichlet polynomials whose powers are longer than the height \(T\). After Fourier localization, the off-diagonal terms are pairs of close products. We count them in arithmetic progressions, taking the modulus from a divisor of one of the two products. For primes of size about \((\log T)^2\) a power saving for the additive energy of products of primes, which comes from Bourgain's sum--product theorem in \(\mathbb Z/q\mathbb Z\), replaces the generalized Riemann hypothesis used in an earlier version. For the primes that determine the constant, a triple-convolution estimate of Pascadi admits moments longer than \(T\) by a factor \(\exp((66/107-\varepsilon)kH)\), where \(H=\log T\) and \(k=\log H/\log P\) for the common prime cutoff \(P\). A tapered form of the Carneiro--Chandee majorant and an optimization at the edge of the prime range give the value of \(C_*\). With the multiplicative large sieve in place of Pascadi's estimate the method gives \(4.1422874\ldots\) in place of \(C_*\).
+\end{abstract}
+
+\vspace{0.5em}
+\noindent\textbf{Keywords.} Mertens function; M\"obius function; Riemann hypothesis; negative moments of the Riemann zeta-function; Dirichlet polynomials; mean value theorems; close products of primes; additive energy; sum--product theorem; smooth numbers in arithmetic progressions.
+
+\smallskip
+\noindent\textbf{MSC (2020).} Primary 11N37, 11M26; Secondary 11M06, 11N35, 11B30, 11L20.
+
+\clearpage
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section{Introduction}\label{sec:intro}
+
+\subsection{Results}
+
+Write \(L=\log x\) and \(Z=\log L\). All logarithms are natural. Statements about \(M(x)=\sum_{n\le x}\mu(n)\) refer to sufficiently large \(x\).
+
+\begin{theorem}\label{thm:main}
+Assume RH. Then
+\[
+ |M(x)|\ \le\ \sqrt x\,\exp\Big((C_*+o(1))\frac{\sqrt L}{Z^{3/2}}\Big),
+\]
+where
+\begin{equation}\label{eq:Cstar}
+ C_*=\Big(\frac{8\cV_f\,e^{A_f-1}}{\eta_*}\Big)^{1/2}
+ =\Big(\frac{8\cdot407\cdot107}{2916\cdot66}\,e^{261/128}\Big)^{1/2}
+ =3.72945314\ldots,
+\end{equation}
+with \(\eta_*=66/107\), and \(A_f=389/128\) and \(\cV_f=407/2916\) the deterministic cost and weighted variance of the edge profile \(f(w)=1-e^{-w}(1+\tfrac34w+\tfrac38w^2)\) of \S8.3.
+\end{theorem}
+
+\begin{remark}\label{rem:constants}
+(a) The order \(\sqrt L/Z^{3/2}\) does not need the constant. It follows from \S\S3--5 and the coarser bin estimate of \S8.1. (b) The value \(\eta_*=66/107\) comes from Pascadi's triple-convolution estimate (Lemma~\ref{lem:pascadi}). With the multiplicative large sieve alone one may take any \(\eta<1/2\), and the coefficient becomes \(4.142287441\ldots\) in place of \(C_*\). The exponential edge profile of \S7 with \(\beta=4/9\) gives \(3.773703672\ldots\), and \(4.191436309\ldots\) with the large sieve alone. (c) The constant is that of the method. It depends on the choice of the edge profile in \S\S7 and 8.3, and \S9.2 shows that this family of profiles cannot drive it to zero. (d) We give no rate for the \(o(1)\) or explicit threshold for \(x\).
+\end{remark}
+
+The main new tool is a mean value estimate for prime Dirichlet polynomials whose powers are longer than the height. Its two ranges are Propositions~\ref{prop:beyondT} and~\ref{prop:joint}. We state the first here. Put \(H=\log T\), \(J=\log H\), and for a real cutoff \(P>1\) put \(a=\log P\) and \(k=J/a\), so that \(P^k=H\).
+
+\begin{theorem}[Moments beyond length \(T\)]\label{thm:moments}
+There are absolute constants \(\kappa_0,\lambda_0>0\) and \(C\) with the following property (\S4 gives \(\kappa_0=1/10\); we do not quantify \(\lambda_0\)). Let \(T\) be large, \(J^{-1}\le k\le\tfrac12+\kappa_0\), \(P^{1-4/J}\le R<P\) and \(0\le E\le\lambda_0kH\). Put \(r=\lfloor(H+E)/a\rfloor\). For every choice of complex \(b_p\) with \(|b_p|\le1\),
+\[
+ \frac1T\int_T^{2T}\Big|\sum_{R<p\le P}\frac{b_p}{p^{1/2+it}}\Big|^{2r}dt\ \le\ r!\Big(\frac CJ\Big)^r .
+\]
+\end{theorem}
+
+Here the \(r\)-th power has length up to \(T e^{E}\). For \(E=0\) the bound follows from the classical mean value theorem (Lemma~\ref{lem:shortmoments}). The point is that it survives a length excess \(e^{E}\), which may be as large as \(T^{\lambda_0k}\). No hypothesis on zeros is used.
+
+\subsection{Previous bounds}
+
+The table lists selected bounds of the form \(|M(x)|\ll\sqrt x\exp(Cf(x))\) under RH. The dates distinguish preprints from journal publications.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\(f(x)\) & Source & Hypotheses\\
+\midrule
+\(L/Z\) & Titchmarsh (1927) \cite{Titchmarsh1927} & RH\\
+\(L^{39/61}\) & Maier and Montgomery (2009) \cite{MaierMontgomery2009} & RH\\
+\(\sqrt L\,Z^{14}\) & Soundararajan (2009) \cite{Soundararajan2009} & RH\\
+\(\sqrt L\,Z^{5/2+\varepsilon}\) & Balazard and de Roton (2008 preprint) \cite{BalazardDeRoton2008} & RH\\
+\(\sqrt{L/Z}\) & Bui, Florea and Heycock (Oct.\ 2026) \cite{BuiFloreaHeycock2026}, Thm.~1.4 & RH\\
+\(\sqrt L/Z\) & Luo, Zhang, Qu, Song et al.\ (Dec.\ 2026, unrefereed) \cite{LZQS2026} & RH\\
+\(\sqrt L/Z^{3/2}\) & Theorem~\ref{thm:main} here, with coefficient \(C_*+o(1)\) & RH\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Theorem~\ref{thm:main} improves the bound of Bui, Florea and Heycock by a factor \(Z\) in the exponent, and the bound claimed by Luo, Zhang, Qu, Song and collaborators by a factor \(Z^{1/2}\). An earlier version of this paper (version~0.5.1, not public) proved \(\sqrt L/Z\) under RH alone and \(\sqrt L/Z^{1+\tau}\), \(0<\tau<1/4\), under RH and the generalized Riemann hypothesis for Dirichlet \(L\)-functions. Section~1.4 records which of those statements are formally verified. The present argument supersedes both and uses no hypothesis beyond RH.
+
+The bound remains far from the expected truth. Gonek's conjecture (unpublished; see Ng \cite{Ng2004}) predicts \(M(x)=O(\sqrt x\,(\log\log\log x)^{5/4})\) as the true order of the extreme values. Appendix~B describes a quadratic-form formulation, the Shell conjecture, that is equivalent to a polylogarithmic bound \(M(x)\ll\sqrt x(\log x)^{A}\).
+
+\subsection{Idea of the proof}
+
+We use Perron's formula on the line \(\Re z=\tfrac12+1/Y\) and estimate the integral in absolute value. This costs \(L/Y\) in the exponent and reduces the problem to the first moment of \(1/|\zeta|\) on dyadic blocks \([T,2T]\) of that line. An inequality of Bui and Florea, in the form given by Bui, Florea and Heycock and made uniform in Appendix~A, majorizes \(W=-\log|\zeta(\tfrac12+1/Y+it)|\) by a deterministic term and a prime-power polynomial. At deviation level \(m\) the polynomial has cutoff \(\exp(H/m)\), and the deterministic term is at most \((m+1)(1+\log^+(Ym/H))\).
+
+To bound \(\Pr(W>B_m)\) at the rate \(m[\log m+\log\log H+\cdots]\) we split the polynomial into bands and use a separate moment order in each band. Near the cutoff the powers are longer than \(T\), and the classical mean value theorem loses a factor \(P^r/T\). Theorem~\ref{thm:moments} removes this loss. After majorizing the interval, only pairs of products \(n,n'\) with \(|n-n'|\le e^{E}\) remain. Cancel \(g=(n,n')\) and write \(n=gb\), \(n'=gb'\), \(h=b-b'\). Any divisor \(d\) of \(b'\) gives \(b\equiv h\pmod d\) with \((h,d)=1\), and \(b'\) is determined by \(b\) and \(h\). This reduces the count to products in arithmetic progressions to moduli built from the same primes.
+
+Three ranges of the prime size need different inputs.
+\begin{itemize}
+\item For \(k\) well below \(\tfrac12\) the multiplicative large sieve over the whole band suffices (\S4).
+\item Near \(k=\tfrac12\), that is for primes of size \(H^{2+o(1)}\), the large sieve saving vanishes. Here we use a power saving for the additive energy of products of such primes (Lemma~\ref{lem:energy}). It comes from Bourgain's sum--product theorem in \(\mathbb Z/q\mathbb Z\) for arbitrary \(q\), and it bounds a high moment of character sums averaged over moduli (\S3). This step replaces the GRH input of version~0.5.1.
+\item The constant \(C_*\) is decided by levels with \(\xi=mJ^2/H\) and \(\varsigma=Y/(HJ)\) in a fixed compact set. There \(k\asymp1/J\), the length excess allowed is \(\exp(\eta\xi H/J)\), and Pascadi's estimate gives any fixed \(\eta<66/107\) (\S6).
+\end{itemize}
+Finally a tapered majorant (\S7) lowers the variance of the prime polynomial at the edge of its range, at the price of a fixed deterministic cost. Optimizing the bin costs over \((\xi,\varsigma)\) and the shift \(Y\) gives \(C_*\) (\S8).
+
+\textbf{Related work.} Mean values of Dirichlet polynomials longer than the integration range were studied by Goldston and Gonek \cite{GoldstonGonek1998}, and for prime polynomials beyond length \(T\), under RH, by Heap \cite{Heap2022}. Heath-Brown \cite[Proposition~1]{HeathBrown2019} gives a mean value estimate for long sparse polynomials. Ha and Soundararajan \cite[\S3]{HaSoundararajan2019} apply the large sieve to high moments of prime character sums averaged over moduli built from primes in a band, the mechanism of \S4.3. Xu \cite[\S5]{Xu2026} takes a modulus from the mollifier variable and stays below length \(T\), which is a different argument. What is new here is the combination: a divisor of one close product as the modulus for the other, beyond length \(T\) and unconditionally, with the energy input near \(k=\tfrac12\) and Pascadi's estimate at the edge of the prime range.
+
+\subsection{What is and is not formally verified}
+
+The Lean~4 development is in the folder \texttt{lean/} of the repository \url{https://github.com/reggiec1000/CC-Mertens-Close-Products}; its Lean files are those of development commit \texttt{efc47d7}. A clean rebuild from source, with the axiom audits of both papers, passed on 16 December 2026. The development uses Mathlib's Riemann hypothesis and M\"obius function. Its results for this paper take some classical and published results as hypotheses, without formalizing them. These are Bourgain's sum--product theorem (Lemma~\ref{lem:bourgain}), the multiplicative large sieve (Lemma~\ref{lem:largesieve}) for primitive characters with conductor in a dyadic range, Pascadi's triple-convolution estimate (Lemma~\ref{lem:pascadi}), and, for Lemma~\ref{lem:majorant} and the tapered majorant of \S7, two statements about sums over the zeros of \(\zeta\) described below. Four modules (\texttt{ZetaDisk}, \texttt{PerronSeries}, \texttt{LineShift} and \texttt{PerronKernel}) adapt, with attribution, proofs released under the Apache License~2.0 by contributors to the repository \texttt{CGandGameEngineLearner/goldbach-proofs}, by way of the repository of \cite{LZQS2026}.
+
+\textbf{Theorem~\ref{thm:moments}.} \texttt{ShellAnalysis.V08.theorem2} proves Theorem~\ref{thm:moments} as stated, for \(J^{-1}\le k\le\tfrac12+\kappa_0\) with \(\kappa_0=1/10\) and some \(\lambda_0>0\), from Bourgain's theorem and the large sieve alone. Neither RH nor GRH is used. The critical range \(|k-\tfrac12|\le\kappa_0\) follows \S\S4.1--4.2 and uses Lemma~\ref{lem:energy}, which Lean derives from Bourgain's theorem through \cite[Theorem~1]{Colenso2026Energy}. For \(J^{-1}\le k<\tfrac12-\kappa_0\) Lean uses a variant of \S4.3 in which the divisor that serves as the modulus has a fixed number of prime factors. In particular, every result of the companion paper used here is checked in the same Lean development. The count of smooth numbers \cite[Lemma~2.4]{Colenso2026Energy} needs no hypothesis. The energy estimate of Lemma~\ref{lem:energy} needs only Bourgain's theorem, through \cite[Theorem~1]{Colenso2026Energy}, Theorem~2 for \(1/3\le\alpha\le2/3\) and Corollary~3 for \(3/2\le\log y/\log\log X\le3\).
+
+\textbf{Lemma~\ref{lem:majorant}.} \texttt{ShellAnalysis.V08.majorant\_of\_zero\_formulas} derives the inequality of Lemma~\ref{lem:majorant}, in its stated ranges, from RH and two hypotheses. \texttt{CompletedComparison} compares \(\log|\zeta|\) at \(\tfrac12+\alpha+it\) and \(\tfrac52+it\) through the Hadamard product, with the uniform error from Stirling's formula. \texttt{WeilEstimate} is the Guinand--Weil explicit formula on the critical line, with an error uniform over a class of even test functions that contains the kernel of Appendix~\ref{app:majorant} (continuous monotone kernels of compact support, to which the formula extends by approximation). Both are classical; the uniformity in the test function is part of the second hypothesis. Lean checks the rest of the construction in Appendix~\ref{app:majorant}: the kernel and its inverse transform, the prime-power coefficients, the tail bounds, the endpoint error and the comparison of the two sums over zeros.
+
+\textbf{The order of the Mertens bound.} \texttt{ShellAnalysis.V08.mertens\_of\_zero\_formulas} deduces
+\[
+ |M(x)|\le\sqrt x\exp\big(C\sqrt L/Z^{3/2}\big)
+\]
+for some \(C>0\) and all sufficiently large real \(x\), assuming RH, the two statements about sums over zeros, Bourgain's theorem and the large sieve. These five hypotheses are explicit arguments of the Lean theorem. The proof includes a variant of the tail argument, the bin estimates for this order, the contour shift and the passage to real endpoints. This is the order statement of Remark~\ref{rem:constants}(a), without the value of the constant. \texttt{V08.dyadic\_of\_external} gives the same order for \(Q_d(N)\) in Appendix~\ref{app:shell}, with Lemma~\ref{lem:majorant} as a hypothesis. The step from \(M\) to \(Q_d\) in Proposition~\ref{prop:shellequiv} is checked in the finite form \(Q_d(N)\le16(\log N)^2W^2\) whenever \(|M(n)|\le\sqrt N\,W\) for \(\lfloor N/2\rfloor\le n\le N\) (\texttt{ShellAnalysis.V07.shellQ\_of\_mertens}).
+
+\textbf{Theorem~\ref{thm:main}.} \texttt{ShellAnalysis.V08.sharp\_mertens\_of\_external} proves that for every \(\epsilon>0\) and all sufficiently large real \(x\)
+\[
+ |M(x)|\le\sqrt x\exp\big((C_*+\epsilon)\sqrt L/Z^{3/2}\big),
+\]
+which is Theorem~\ref{thm:main}; \texttt{V08.sharp\_mertens\_decimal} gives the same bound with the coefficient \(3.72945315\), for all sufficiently large \(x\) (no explicit threshold). \texttt{V08.sharp\_dyadic\_of\_external} gives Corollary~\ref{cor:shellbound} with \(2C_*+\epsilon\). Their only hypotheses are the five above and Pascadi's estimate. No result of this paper or of the companion paper is assumed. \texttt{Pascadi} is Lemma~\ref{lem:pascadi} in a restricted form implied by \cite[Theorem~4.2]{Pascadi2025}: \(a_1=t\), \(a_2=1\), \(x=MNL'\), strict inequalities with constant one, and the seven conditions required for every spectral exponent in \([0,7/32]\). On the way Lean proves the following, in places by a slightly different route.
+\begin{itemize}
+\item Proposition~\ref{prop:residue}. The large conductors are handled as in \S6.1, with the split into three groups and the dyadic boxes, but the group lengths are rounded slightly differently. The small conductors are handled as in \S4.3, with slightly different parameters.
+\item Proposition~\ref{prop:joint}: the expansion, the cancellation of common factors, the choice of a divisor in \((Q/P,Q]\) and the summation over shifts.
+\item The tapered majorant of \S7 for the profile of \S8.3, from RH and the two statements about sums over zeros. It uses the simpler multiplier \(\lambda=\max(0,\log(1/s)-2)\), \(s=\alpha a\), in place of the integral of \S7. Lean also proves its cost \(389/128\) and the edge coefficients in the form \(|U\,C_\psi(1-w/U)-G(w)|\le40w/U\).
+\item The band variances \(U\sum_{r\le w_p<s}|\beta_p|^2/p\to4\int_r^sG(w)^2\,dw\), using \(\sum_{p\le e^v}(\log p)/p=v+O(1)\) proved from factorial valuations.
+\item The budgets for the primes away from the edge. These use a single rule for the moment orders in place of the separate treatment of \(\log p\le a_0/4\) in \S6.3.
+\item Proposition~\ref{prop:sharptail} for the profile of \S8.3; Proposition~\ref{prop:firstmoment}, using a capped variant of \S5 for the levels away from the edge; and the transfer of \S8.2 with the choice of \(b\) and the limit \(\eta\uparrow66/107\).
+\end{itemize}
+
+\textbf{Other checks.} Lean proves outright the count of smooth numbers \cite[Lemma~2.4]{Colenso2026Energy} in the range used here. It checks the parameter inequalities of Lemma~\ref{lem:margins}, the profile integrals \(A_f=389/128\) and \(\cV_f=407/2916\) of \S\ref{sec:mixture}, and the scalar optimization giving \(3.72945314<C_*<3.72945315\). The axiom audit in the repository reports only Lean's standard axioms. The results \texttt{ShellAnalysis.theorem1} and \texttt{ShellAnalysis.corollary1} for version~0.5.1 are retained there for comparison.
+
+\textbf{Not formalized.} The six hypotheses themselves. These are RH, which Theorem~\ref{thm:main} assumes; the two classical statements about sums over zeros; and Bourgain's theorem, the multiplicative large sieve and Pascadi's estimate, which are published. Not covered either: Proposition~\ref{prop:sharptail} for profiles other than that of \S8.3, the other tapers of \S7 and hence the alternative coefficients in Remark~\ref{rem:constants}(b), and the equivalence of Proposition~\ref{prop:shellequiv} beyond the finite step above. So Theorem~\ref{thm:main} is verified in Lean~4 conditionally on these six hypotheses. This is not a formalization of their proofs.
+
+\subsection{Assumptions and scope}
+
+RH denotes the Riemann hypothesis for \(\zeta\). It is used only in Lemma~\ref{lem:majorant}, in its tapered form (Lemma~\ref{lem:taper}) and in the contour shift of \S8. Theorem~\ref{thm:moments} and the arithmetic estimates of \S\S3, 4 and 6 are unconditional. The zeta application of \S6 uses the majorant under RH. The external inputs are the Bui--Florea majorant in the form of Carneiro and Chandee, the multiplicative large sieve, Bourgain's sum--product theorem in \(\mathbb Z/q\mathbb Z\) (through Lemma~\ref{lem:energy}), and Pascadi's triple-convolution estimate. These inputs are published. We also rely on the proof of Lemma~\ref{lem:energy} in the companion manuscript \cite{Colenso2026Energy}, from Bourgain's theorem and standard additive combinatorics.
+
+\textbf{Status of RH.} A proof of RH, and of GRH for Dirichlet \(L\)-functions, was announced by Alp\"oge, working with Claude, on 20 November 2026 and released as a Lean~4 formalization \cite{Alpoge2026}. The Lean FRO and the Mathlib Initiative reported on 21 November that the formal statement and proof of RH check (their statement does not cover GRH) \cite{LeanFRO2026}, and a shorter readable edition followed \cite{Sernau2026}. On 12 December 2026 OpenAI released a manuscript, with a Lean formalization, claiming a proof of the extended Riemann hypothesis for Dedekind zeta functions \cite{OpenAI2026ERH}, which contains RH. As of 16 December 2026 these proofs are machine-checked but not yet peer reviewed. We therefore state Theorem~\ref{thm:main} under RH. If RH is accepted, Theorem~\ref{thm:main} and Corollary~\ref{cor:shellbound} hold unconditionally, and nothing in our argument depends on how RH is proved.
+
+\subsection{AI assistance}
+
+Craig Colenso directed this work. The arguments were developed, checked and written up with two AI systems, GPT (OpenAI) and Claude (Anthropic), which also checked each other's work. GPT wrote the Lean formalization described in \S1.4. The author reviewed the content and is responsible for the paper.
+
+\subsection{Plan}
+
+Section~2 collects the inputs. Section~3 turns the additive-energy bound into a character moment. Section~4 proves Theorem~\ref{thm:moments}. Section~5 gives the tail bound at one shift with a gain linear in \(\xi\). Section~6 proves the sharper joint moments for the bands that determine the constant. Section~7 introduces the tapered majorant. Section~8 proves Theorem~\ref{thm:main}. Section~9 discusses the scope of the result. Appendix~A verifies the uniformity of the majorants. Appendix~B describes the Shell conjecture, which motivated this work.
+
+%=====================================================================
+\section{Notation and inputs}\label{sec:inputs}
+
+Throughout, \(x\) is large, \(L=\log x\) and \(Z=\log L\). For a height \(T\) put \(H=\log T\), \(J=\log H\) and \(V=\log J\). Probabilities and expectations are taken with \(t\) uniform on \([T,2T]\). For a positive integer \(m\) (the level) put
+\[
+ U=\log m,\qquad a_0=\frac Hm,\qquad \xi=\frac{mJ^2}{H}=\frac{J^2}{a_0}.
+\]
+For a prime cutoff \(P\) put \(a=\log P\) and \(k=J/a\), so \(P^k=H\). For a shift parameter \(Y\) put
+\[
+ W(t)=-\log\big|\zeta\big(\tfrac12+\tfrac1Y+it\big)\big|,\qquad \varsigma=\frac Y{HJ},\qquad R_H=\log^+(Y/H).
+\]
+Here \(\log^+y=\max(0,\log y)\) and \(z_+=\max(z,0)\). We write \(C\) for positive constants whose value may change at each occurrence, and \(\Omega(n)\) for the number of prime factors of \(n\) counted with multiplicity. For a finite set of integers \(\mathcal A\), \(E_+(\mathcal A)\) denotes the number of ordered quadruples in \(\mathcal A^4\) with \(a_1+a_2=a_3+a_4\).
+
+\begin{lemma}[prime-power majorant]\label{lem:majorant}
+Assume RH. Let \(t\) be large and positive, \(0<\alpha\le1\), \(A_0=\log X\),
+\[
+ 2\pi\le A_0\le(\log t)^{2/3},\qquad \log(1/\alpha)\le10A_0 .
+\]
+Then, uniformly in this range,
+\[
+ -\log|\zeta(\tfrac12+\alpha+it)|
+ \le \Re\sum_{2\le n\le X}\frac{b_\alpha(n;X)}{n^{1/2+\alpha+it}}
+ +\frac{\log(t/(2\pi))}{A_0}\log\frac1{1-X^{-\alpha}}+O(1),
+\]
+where \(b_\alpha(n;X)=-\Lambda(n)a_\alpha(n;X)\), and for \(2\le n\le X\), \(z=\log n\) and \(\beta>0\)
+\[
+ a_\beta(n;X)=\sum_{j\ge0}(j+1)\Big(\frac{e^{-j\beta A_0}}{z+jA_0}-\frac{n^{2\beta}e^{-(j+2)\beta A_0}}{(j+2)A_0-z}\Big)
+ =\frac1z+\frac{2(A_0-z)}{A_0^2}\log^+\frac1{\beta A_0}+O(1/A_0).
+\]
+\end{lemma}
+
+This is the form in Bui--Florea--Heycock \cite[Lemma~2.1]{BuiFloreaHeycock2026}, following Bui--Florea \cite[(2.4) in the proof of Lemma~2.1]{BuiFlorea2024}, with the sum over all prime powers \(n\le X\). Appendix~A verifies it directly in the stated range, and the coefficient estimate is \cite[Lemma~2.2]{BuiFloreaHeycock2026}; the proof of version~0.5.1 is reproduced there. For \(n=p^\ell\) and \(y_n=\log n/A_0\) it implies
+\begin{equation}\label{eq:coeffbound}
+ |b_\alpha(n;X)n^{-\alpha}|\ll\frac1\ell\Big(1+y_n(1-y_n)\log^+\frac1{\alpha A_0}\Big).
+\end{equation}
+Near the cutoff we need the exact series and not only this estimate (Lemma~\ref{lem:edgecoeff}).
+
+\begin{lemma}[moments up to length \(T\)]\label{lem:shortmoments}
+Let \(r\) be a positive integer and let \(b_p\) be supported on primes \(p\le y\) with \(y^r\le T\). Then
+\[
+ \frac1T\int_T^{2T}\Big|\sum_p \frac{b_p}{p^{1/2+it}}\Big|^{2r}dt
+ \le \frac{2\pi}{\sin^2(1)}\,r!\Big(\sum_p\frac{|b_p|^2}{p}\Big)^r .
+\]
+\end{lemma}
+
+\begin{proof}
+In the convention \(\widehat K(\omega)=\int K(t)e^{-it\omega}dt\), the nonnegative kernel \(K_T(t)=\sin^{-2}(1)\,(\sin(t/2T)/(t/2T))^2\) majorizes the indicator of \([T,2T]\), has transform supported in \([-1/T,1/T]\), and \(\widehat K_T(0)=2\pi T/\sin^2(1)\). Expand the \(r\)-th power as \(\sum_{n\le y^r}c_nn^{-it}\). For distinct \(n,n'\le T\), \(|\log(n/n')|>1/T\), so only equal products survive. Cauchy--Schwarz over the at most \(r!\) orderings of the factors gives \(\sum|c_n|^2\le r!(\sum_p|b_p|^2/p)^r\).
+\end{proof}
+
+The same expansion, without the restriction \(y^r\le T\), shows that in general the left side is at most the constant \(2\pi/\sin^2(1)\) times the weighted count of pairs of ordered prime tuples whose products satisfy \(|\log(n/n')|\le1/T\). This is the starting point of \S\S4 and~6.
+
+\begin{lemma}[multiplicative large sieve]\label{lem:largesieve}
+For \(F\ge1\) and complex \(c_n\) supported on \(1\le n\le N\),
+\[
+ \sum_{F\le f<2F}\ \sideset{}{^*}\sum_{\chi\bmod f}\Big|\sum_nc_n\chi(n)\Big|^2\ll(N+F^2)\sum_n|c_n|^2,
+\]
+where the star restricts to primitive characters.
+\end{lemma}
+
+This is \cite[Theorem~7.13]{IwaniecKowalski2004} with modulus cutoff \(2F\), after dropping the weight \(f/\varphi(f)\ge1\).
+
+\begin{lemma}[Bourgain's sum--product theorem in \(\mathbb Z/q\mathbb Z\)]\label{lem:bourgain}
+Given \(\delta_1,\delta_2>0\) there are \(\epsilon,\gamma>0\) such that, for every sufficiently large integer \(q\), every set \(A\subset\mathbb Z/q\mathbb Z\) with \(|A|<q^{1-\delta_1}\) and \(|A\bmod z|>z^{\delta_2}\) for every divisor \(z\mid q\) with \(z>q^{\epsilon}\) satisfies \(|A+A|+|A\cdot A|>q^{\gamma}|A|\).
+\end{lemma}
+
+This is \cite[Theorem~1]{Bourgain2007}, proved in \cite{Bourgain2008}. The modulus is arbitrary and \(A\) may contain nonunits. We use the lemma only through the next one.
+
+\begin{lemma}[additive energy of very smooth numbers]\label{lem:energy}
+Let \(I\subset(1,\infty)\) be compact. There is \(\rho_I>0\) such that for all sufficiently large \(X\) and all \(y\) with \(\log y/\log\log X\in I\), every set \(\mathcal A\) of integers in \([1,X]\) whose prime factors are at most \(y\) satisfies
+\[
+ E_+(\mathcal A)\le\Psi(X,y)^3X^{-\rho_I},
+\]
+where \(\Psi(X,y)\) is the number of such integers in \([1,X]\). Moreover \(\Psi(X,y)=X^{1-1/\kappa+o(1)}\) when \(\log y/\log\log X\to\kappa\).
+\end{lemma}
+
+The companion paper proves the energy estimate in \cite[Corollary~3]{Colenso2026Energy} and the smooth-number count in \cite[Lemma~2.4]{Colenso2026Energy}. The proof factors each large member of \(\mathcal A\) through a divisor near \(\sqrt X\), applies the Balog--Szemer\'edi--Gowers theorem and Pl\"unnecke's inequality \cite{TaoVu2006}, and reaches a contradiction with Lemma~\ref{lem:bourgain} for a modulus drawn from the set. We do not quantify \(\rho_I\). In \S3 we apply the lemma with \(y=P\) and \(X=P^v\), where \(\log X\sim H/4\). Then \(\log\log X\sim J\) and \(\log y/\log\log X=1/k+O(1/J)\), which lies in a compact subset of \((1,\infty)\) when \(|k-\tfrac12|\le\kappa_0<\tfrac12\).
+
+\begin{lemma}[Pascadi's triple-convolution estimate]\label{lem:pascadi}
+For every sufficiently small \(\varepsilon>0\) there is \(\delta>0\) with the following property. Let \(a_1,a_2\) be coprime nonzero integers with \(|a_1|,|a_2|\ll x^\delta\), and let \(M,N,L',R,x>2\) satisfy \(MNL'\asymp x\) and
+\[
+\begin{gathered}
+ x^{(1-\varepsilon)/2}\ll R\ll x^{-5\varepsilon}NL'\ll x^{2/3-11\varepsilon},\qquad N^9L'^8\ll x^3R^4,\qquad N\ll x^{1-2\varepsilon}/R,\\
+ N^4L'^7\max(1,N/L')^{2\vartheta}\ll x^{2-17\varepsilon}R^2,\qquad N^{12-6\vartheta}L'^{11-6\vartheta}\ll x^{6-4\vartheta-5\varepsilon}R^2,
+\end{gathered}
+\]
+where \(\vartheta=\vartheta_{\max}\le7/32\) is the spectral exponent of Kim and Sarnak. Then for all \(1\)-bounded sequences \(\alpha_m,\beta_n,\gamma_\ell\) supported on \(m\sim M\), \(n\sim N\), \(\ell\sim L'\), and all \(1\le D\le x^\varepsilon\),
+\[
+ \sum_{\substack{r\sim R\\(r,a_1a_2)=1}}\Big|\sum_{m,n,\ell}\alpha_m\beta_n\gamma_\ell\,\mathcal E_D(mn\ell\,\overline{a_1}a_2;r)\Big|\ \ll_\varepsilon\ \frac{x(\log x)^4}{\min(x^\delta,\sqrt D)},
+\]
+where \(\mathcal E_D(k;r)=\mathbf 1_{k\equiv1\,(r)}-\varphi(r)^{-1}\mathbf 1_{(k,r)=1}\sum\chi(k)\), the sum running over primitive characters \(\chi\) of conductor at most \(D\) dividing \(r\).
+\end{lemma}
+
+This is \cite[Theorem~4.2]{Pascadi2025} (Theorem~4.1 in \arxiv{2304.11696}, where two of the conditions are stated slightly differently; we follow the published version), with \(L'\) for Pascadi's \(L\). The exponent \(66/107\) of \S6 is \((5-4\vartheta)/(8-6\vartheta)\) at \(\vartheta=7/32\), and the conditions above hold uniformly for \(\vartheta\in[0,7/32]\) in the application (Lemma~\ref{lem:margins}).
+%=====================================================================
+\section{A character moment from additive energy}\label{sec:energy}
+
+Fix a prime cutoff \(P=e^a\) with \(k=J/a\), a number \(R\) with \(P^{1-4/J}\le R<P\), and a set \(\cP\) of primes in \((R,P]\). Put
+\[
+ v=\Big\lfloor\frac H{4a}\Big\rfloor,\qquad X_v=P^v,\qquad S_d(\chi)=\sum_{p\in\cP}\frac{\chi(p)}p,\qquad \varpi=\sum_{R<p\le P}\frac1p .
+\]
+By Mertens' theorem \(\varpi\le\log\frac{\log P}{\log R}+O(1/\log R)\ll1/J\), since \(a\ge J\). For a fixed \(\theta\in(0,1/4]\) let \(\cD_\theta\) be the set of distinct integers that are products of exactly \(\ell=\lfloor(1-\theta)v\rfloor\) primes of \(\cP\), repetitions allowed. For \(u\ge1\) put
+\[
+ \cR_u=\sum_{d\in\cD_\theta}\frac1{\varphi(d)}\sum_{\chi\bmod d}\big|J\,S_d(\chi)\big|^u .
+\]
+
+\begin{proposition}\label{prop:charmoment}
+Let \(\kappa_0=1/10\). There are fixed \(\theta\in(0,1/4]\) and \(\delta_1>0\) such that, for all sufficiently large \(H\), uniformly in \(P\) with \(|k-\tfrac12|\le\kappa_0\), in \(R\) with \(P^{1-4/J}\le R<P\), and in sets \(\cP\) of primes in \((R,P]\),
+\[
+ |k-\tfrac12|\le\kappa_0\quad\text{and}\quad 2v\le u\le6v\qquad\Longrightarrow\qquad \cR_u\le X_v^{-\delta_1}.
+\]
+\end{proposition}
+
+The principal characters are included. The proposition replaces the use of GRH for Dirichlet \(L\)-functions in version~0.5.1.
+
+\begin{proof}
+Write \(X=X_v\). All \(o(1)\) terms below tend to zero as \(H\to\infty\), uniformly for \(|k-\tfrac12|\le\kappa_0\). We have \(\log X=va=H/4+O(a)\), so \(\log\log X=J+O(1)\) and \(a=o(\log X)\).
+
+\emph{Sizes.} For \(1\le D'\le X\), Rankin's bound at exponent \(1-k\) shows that the number of integers up to \(D'\) whose prime factors lie in \((R,P]\) is at most
+\begin{equation}\label{eq:rankinband}
+ D'^{\,1-k}\prod_{R<p\le P}\big(1-p^{k-1}\big)^{-1}\le D'^{\,1-k}\exp\big(O(P^k\varpi)\big)=D'^{\,1-k}X^{o(1)},
+\end{equation}
+since \(P^k=H\) and \(H\varpi\ll H/J=o(\log X)\). Every integer with \(O(v)\) prime factors has at most \(2^{O(v)}=X^{o(1)}\) divisors.
+
+\emph{The energy input.} Let \(\mathcal A\) be the set of distinct products of \(v\) primes of \(\cP\). Its members are \(P\)-smooth and at most \(X\). Here \(\log P/\log\log X=1/k+O(1/J)\) with \(1/k\in[5/3,5/2]\). Rankin at \(1-k\) over all primes up to \(P\) gives \(\Psi(X,P)\le X^{1-k+o(1)}\) uniformly, since partial summation gives a log Euler product \(O(P^k/\log P)=O(H/J)\). Lemma~\ref{lem:energy} with \(I=[3/2,3]\), together with this upper bound, gives a fixed \(\rho>0\) with
+\begin{equation}\label{eq:energyX}
+ E_+(\mathcal A)\le X^{3(1-k)-\rho+o(1)}.
+\end{equation}
+Fix \(\theta=\min(\rho/2,1/4)\). We may assume \(\cP\ne\varnothing\), since otherwise the claim is immediate.
+
+\emph{Reduction to \(u=2v\).} Since \(|J\,S_d(\chi)|\le J\varpi\ll1\), the excess \(u-2v\le4v\) powers cost \(e^{O(v)}=X^{o(1)}\). It therefore suffices to bound \(\cR_{2v}\). Write \((J\,S_d(\chi))^v=\sum_nc_n\chi(n)\). The coefficient \(c_n\ge0\) is \(J^v\) times the number of ordered \(v\)-tuples from \(\cP\) with product \(n\), divided by \(n\). It does not depend on \(d\), it is supported on \(\mathcal A\), and
+\begin{equation}\label{eq:cnbounds}
+ \sum_nc_n=\Big(J\sum_{p\in\cP}\frac1p\Big)^v\le(J\varpi)^v\le X^{o(1)},\qquad \max_nc_n\le\frac{v!\,J^v}{R^v}\le X^{k-1+o(1)} .
+\end{equation}
+For the second bound, \(R^v\ge X^{1-4/J}\) and \(\log(v!J^v)=v\log v+vV+O(v)=vJ+O(v)=k\log X+o(\log X)\), because \(\log v=J-V+O(1)\).
+
+\emph{Orthogonality.} For each \(d\), \(\varphi(d)^{-1}\sum_{\chi\bmod d}|\sum_nc_n\chi(n)|^2\) equals the sum of \(c_nc_{n'}\) over \(n\equiv n'\pmod d\) with \((nn',d)=1\). Since \(c_n\ge0\) we may drop the coprimality. So
+\[
+ \cR_{2v}\le\sum_{d\in\cD_\theta}\ \sum_{n\equiv n'\,(\mathrm{mod}\ d)}c_nc_{n'} .
+\]
+
+\emph{Diagonal.} Every \(d\in\cD_\theta\) satisfies \(d\le P^\ell\le X^{1-\theta}P\) and \(d\ge R^\ell\ge X^{1-\theta-o(1)}\). By \eqref{eq:rankinband}, \(|\cD_\theta|\le X^{(1-\theta)(1-k)+o(1)}\). The terms \(n=n'\) contribute at most
+\[
+ |\cD_\theta|\,\max_nc_n\sum_nc_n\le X^{(1-\theta)(1-k)+k-1+o(1)}=X^{-\theta(1-k)+o(1)} .
+\]
+
+\emph{Off-diagonal.} For \(0<|t|\le X\) put \(N(t)=\#\{d\in\cD_\theta:d\mid t\}\) and \(r(t)=\#\{(n,n')\in\mathcal A^2:n-n'=t\}\). The part of \(t\) composed of primes in \((R,P]\) has \(O(v)\) prime factors, so \(N(t)\le X^{o(1)}\). Also
+\[
+ \sum_{0<|t|\le X}N(t)\le\sum_{d\in\cD_\theta}\frac{2X}d\le2X\,\frac{|\cD_\theta|}{\min\cD_\theta}\le X^{1-k(1-\theta)+o(1)} .
+\]
+By \eqref{eq:cnbounds}, Cauchy--Schwarz and \eqref{eq:energyX}, the terms \(n\ne n'\) contribute at most
+\[
+ (\max_nc_n)^2\sum_{0<|t|\le X}r(t)N(t)\le X^{2k-2+o(1)}E_+(\mathcal A)^{1/2}\Big(\max_tN(t)\sum_tN(t)\Big)^{1/2}
+ \le X^{\frac{k\theta-\rho}2+o(1)} .
+\]
+The exponents of \(k\) cancel: \(2k-2+\tfrac32(1-k)+\tfrac12(1-k)=0\).
+
+\emph{Conclusion.} Since \(k\le\tfrac35\) and \(\rho\ge2\theta\), the diagonal exponent is at most \(-2\theta/5\), and the off-diagonal exponent is at most \(-7\theta/10\), up to \(o(1)\). Hence \(\cR_u\le X^{-\theta/5}\) for large \(H\), and \(\delta_1=\theta/5\) works.
+\end{proof}
+
+The proof uses no hypothesis on Dirichlet \(L\)-functions. Lemma~\ref{lem:energy} enters only through \eqref{eq:energyX}. It is uniform in \(k\) near \(\tfrac12\) because the lemma is uniform on compact intervals of \(\log y/\log\log X\).
+
+%=====================================================================
+\section{Moments beyond length \texorpdfstring{$T$}{T}}\label{sec:beyondT}
+
+In this section \(P=e^a\), \(k=J/a\), \(P^{1-4/J}\le R<P\), \(0\le E\le\lambda_0kH\) and \(r=\lfloor(H+E)/a\rfloor\), with
+\[
+ \kappa_0=\tfrac1{10},\qquad \lambda_0=\min\Big(\frac1{32},\frac{\kappa_0}8,\frac{\delta_1}8\Big),
+\]
+where \(\delta_1\) is as in Proposition~\ref{prop:charmoment}. We assume \(J^{-1}\le k\le\tfrac12+\kappa_0\), so \(J\le a\le J^2\), and we write \(\varpi\) as in \S3.
+
+\begin{proposition}\label{prop:beyondT}
+Theorem~\ref{thm:moments} holds with these constants.
+\end{proposition}
+
+\subsection{Reduction to a congruence count}
+
+Expand the \(2r\)-th moment against the kernel \(K_T\) of Lemma~\ref{lem:shortmoments} and take absolute values. The moment is at most \(2\pi/\sin^2(1)\) times the weighted count of pairs of ordered \(r\)-tuples of primes in \((R,P]\), with products \(n,n'\) satisfying \(|\log(n/n')|\le1/T\). Each pair has weight at most \((nn')^{-1/2}\). Since \(n,n'\le P^r\le Te^E\), such pairs satisfy
+\[
+ |n-n'|\le\max(n,n')\,|\log(n/n')|\le D:=e^{E}.
+\]
+In particular \(n'\ge n/2\), so \((nn')^{-1/2}\le2/n\). We count the first product as an ordered tuple with weight \(2/n\), and the second as an integer, paying at most \(r!\) for its orderings.
+
+\textbf{Equal products.} These contribute at most \(2r!\,\varpi^r\le r!(C/J)^r\). (Here and below the factor \(2\pi/\sin^2(1)\) is absorbed into \(C\).)
+
+\textbf{Unequal products.} Let \(g=(n,n')\), \(c=\Omega(g)\), \(u=r-c\), \(n=gb\), \(n'=gb'\) and \(h=b-b'\). Then \((b,b')=1\), \(0<|h|\le D\), and \(g\le D\). All prime factors of \(g\) exceed \(R\ge P^{1-4/J}\), so \(c\le E/(a(1-4/J))\). Choosing the positions and values of the cancelled primes in the first tuple costs at most \(\binom rc\varpi^c\), and the remaining tuple has product \(b\) and weight \(2/b\). Since \(ra\le H+E\) and \(ra>H+E-a\),
+\begin{equation}\label{eq:ulength}
+ H-a-\frac{5E}J\ \le\ ua\ \le\ H+E .
+\end{equation}
+
+\textbf{A divisor as modulus.} Let \(\cD\) be a set of integers composed of primes in \((R,P]\) such that every eligible \(b'\) has a divisor in \(\cD\). For such a divisor \(d\) we have \(b\equiv h\pmod d\), and \((h,d)=(b,d)=1\) since \((b,b')=1\). Given \(b\) and \(h\), the integer \(b'=b-h\) is determined. So the count with weight \(1/b\) of admissible first tuples (carrying the factor \(2\) separately) with a given \(h\) is at most
+\[
+ \sum_{\substack{d\in\cD\\(d,h)=1}}\ \sum_{\substack{p_1,\dots,p_u\\ p_1\cdots p_u\equiv h\ (d)}}\frac1{p_1\cdots p_u}
+ =\sum_{\substack{d\in\cD\\(d,h)=1}}\frac1{\varphi(d)}\sum_{\chi\bmod d}\overline{\chi(h)}S_d(\chi)^u
+ \le J^{-u}\cR_u ,
+\]
+where \(S_d\) and \(\cR_u\) are defined as in \S3 with \(\cP=(R,P]\) and the set \(\cD\) in place of \(\cD_\theta\). Summing over \(h\) and \(c\), the unequal products contribute at most
+\[
+ 4\,r!\sum_c\binom rc\varpi^c\,D\,J^{-(r-c)}\cR_{r-c}\le r!\Big(\frac CJ\Big)^r\,D\max_c\cR_{r-c} .
+\]
+Thus Theorem~\ref{thm:moments} follows once we show \(D\cR_u\le e^{O(r)}\) for every \(u=r-c\) that occurs.
+
+\subsection{The critical range \texorpdfstring{$|k-\frac12|\le\kappa_0$}{|k-1/2|<=kappa0}}
+
+Take \(\cD=\cD_\theta\) and \(v=\lfloor H/(4a)\rfloor\) as in \S3. Here \(a\le J/0.4\), and \(E\le\lambda_0kH\le H/50\), so \eqref{eq:ulength} gives \(2v\le u\le6v\) for large \(H\). In particular \(u>\lfloor(1-\theta)v\rfloor\), and \(b'\), which has \(u\) prime factors in \((R,P]\), has a divisor in \(\cD_\theta\). Proposition~\ref{prop:charmoment} and \(\log X_v\ge H/4-a\) give
+\[
+ D\cR_u\le\exp\big\{\lambda_0kH-\delta_1(H/4-a)\big\}\le\exp(-\delta_1H/8)
+\]
+for large \(H\), since \(\lambda_0k\le3\delta_1/40\) and \(a=o(H)\).
+
+\subsection{The range \texorpdfstring{$J^{-1}\le k<\frac12-\kappa_0$}{1/J<=k<1/2-kappa0}}
+
+Take \(Q=T^{1/8}\) and let \(\cD\) be the set of integers in \((Q/P,Q]\) composed of primes in \((R,P]\). By \eqref{eq:ulength}, \(\log b'\ge u\log R\ge(1-o(1))H>\log Q\). Multiplying the prime factors of \(b'\) one at a time until the product first exceeds \(Q/P\) gives a divisor in \(\cD\).
+
+\textbf{Weight above a conductor.} Put \(\kappa=(J-V)/a\), so that \(P^\kappa=H/J\) and \(0<\kappa<k\). For every \(f\ge1\),
+\begin{equation}\label{eq:weightconductor}
+ \sum_{\substack{d\in\cD\\ f\mid d}}\frac1{\varphi(d)}\le e^{O(r+a)}Q^{-\kappa}f^{\kappa-1}.
+\end{equation}
+Indeed \(\Omega(d)\le\log Q/\log R=O(r)\) and the prime factors exceed \(R\), so \(1/\varphi(d)\le e^{O(1)}/d\le e^{a+O(1)}/Q\). Write \(d=fe\). Rankin's bound at exponent \(1-\kappa\) bounds the number of admissible \(e\le Q/f\) by \((Q/f)^{1-\kappa}\exp(O(P^\kappa\varpi))\), and \(P^\kappa\varpi\ll H/J^2\le H/a\ll r\).
+
+\textbf{Primitive characters.} For a dyadic range of conductors \(F\le f<2F\) with \(1\le F\le Q\), put \(v_F=\lfloor2\log F/a\rfloor\) and \(S_*(\chi_*)=\sum_{R<p\le P}\chi_*(p)/p\) for a primitive \(\chi_*\) of conductor \(f\). If \(v_F\ge1\), the \(v_F\)-th power of \(S_*\) is a Dirichlet polynomial of length \(P^{v_F}\le F^2\) whose squared coefficient sum is at most \(v_F!\,(\varpi/R)^{v_F}\), by the ordering argument of Lemma~\ref{lem:shortmoments}. Lemma~\ref{lem:largesieve} gives
+\begin{equation}\label{eq:primitivesieve}
+ \sum_{F\le f<2F}\ \sideset{}{^*}\sum_{\chi_*\bmod f}|J\,S_*(\chi_*)|^{2v_F}\ll F^2\Big(\frac{Cv_FJ}{R}\Big)^{v_F}\le e^{O(a)}F^{2\eta'},
+ \qquad \eta'=k+\frac4J+\frac{C_2}a ,
+\end{equation}
+for a large absolute \(C_2\). Indeed \(v_FJ\le HJ/(4a)\le H\), and \(H/R\le P^{k-1+4/J}\), so the base is at most \(P^{-(1-\eta')}\), while \(v_Fa\ge2\log F-a\). If \(v_F=0\), counting the \(O(F^2)\) characters suffices, since \(2\log F<a\).
+
+\textbf{Induced characters.} If \(\chi\) modulo \(d\in\cD\) is induced by \(\chi_*\), then \(|J\,S_d(\chi)-J\,S_*(\chi_*)|\le J\Omega(d)/R\ll kH/R\le H/R\). For \(v_F\ge1\), uniformly in \(d\),
+\[
+ |J S_d(\chi)|^{2v_F}\le 2^{2v_F-1}
+ \big(|J S_*(\chi_*)|^{2v_F}+(CH/R)^{2v_F}\big).
+\]
+Take the maximum over eligible \(d\) before summing over primitive characters, using zero for an empty maximum. The first term is controlled by \eqref{eq:primitivesieve} up to \(e^{O(v_F)}\). The second contributes at most \(e^{O(v_F)}F^2(CH/R)^{2v_F}\), which satisfies the same bound since \(CH/R\le P^{-(1-\eta')}<1\). Use direct counting when \(v_F=0\). So \eqref{eq:primitivesieve} holds, with a factor \(e^{O(r+a)}\), when each term is replaced by the maximum of \(|J\,S_d(\chi)|^{2v_F}\) over \(d\in\cD\) divisible by \(f\).
+
+\textbf{Combining.} By \eqref{eq:ulength}, \(2v_F\le H/(2a)<u\). Extract \(u-2v_F\) powers using \(|J\,S_d|\ll1\). Each primitive character induces at most one character modulo a given multiple of its conductor. By \eqref{eq:weightconductor} and the maximal form of \eqref{eq:primitivesieve}, the nonprincipal characters of conductor in \([F,2F)\) contribute at most \(e^{O(r+a)}Q^{-\kappa}F^{\kappa-1+2\eta'}\) to \(\cR_u\). The principal characters contribute at most \(e^{O(r+a)}Q^{-\kappa}\), by \eqref{eq:weightconductor} with \(f=1\). Maximizing over \(F\le Q\) and summing over \(O(H)\) dyadic ranges,
+\[
+ \cR_u\le e^{O(r+a)}Q^{-\min(\kappa,\,1-2\eta')} .
+\]
+Here \(\kappa\log Q=k(1-V/J)H/8\ge kH/16\), and \((1-2\eta')\log Q\ge(2\kappa_0-O(1/J))H/8\ge\kappa_0H/8\). Since \(E\le\lambda_0kH\) with \(\lambda_0\le1/32\) and \(\lambda_0\le\kappa_0/8\), both exceed \(2E\). Also \(r+a\ll kH/J+J^2=o(kH)\). Hence \(D\cR_u\le e^{O(r)}\).
+
+This completes the proof of Proposition~\ref{prop:beyondT}, and so of Theorem~\ref{thm:moments}. \qed
+
+%=====================================================================
+\section{The tail bound at one shift}\label{sec:tail}
+
+In this section \(Y\) is any function of \(x\) with \(\log Y=Z/2+O(\log Z)\) and \(Y\le\sqrt L\,Z^2\). Take \(L^{1/3}\le H\le2L+1\). For integers \(m_0=\lceil H^{1/3}\rceil\le m\le m_1=\lfloor2H/J\rfloor\) put
+\[
+ B_m=m(U+R_H+3).
+\]
+We have \(J\ge Z/3\), \(U\ge J/3\), \(\log U=V+O(1)\), and \(R_H=O(U)\) since \(Y/H\le L^{1/6}Z^2\).
+
+\begin{proposition}\label{prop:tail}
+Assume RH. With \(c=\lambda_0/2\), uniformly in these parameters,
+\[
+ \Pr(W>B_m)\le\exp\{-m[U+V+c\,\xi-O(1)]\}.
+\]
+Moreover \(W\le B_{m_1}\) on the whole block for large \(H\).
+\end{proposition}
+
+The gain \(c\xi\) is linear in \(\xi\). Version~0.5.1 had no gain, and an intermediate form of the argument had \(\log^+\xi\). The linear gain is what localizes the extremal levels in \S8.
+
+\subsection{The top level and the reduction}
+
+Apply Lemma~\ref{lem:majorant} with \(X=H^{3/2}\). Since \(\log(t/(2\pi))\le H+1\) and \(-\log(1-e^{-s})\le1+\log^+(1/s)\) for \(s>0\), the deterministic term is at most \(\frac{H+1}{(3/2)J}(1+\log Y)\le(1+o(1))H\), because \(\log Y\le\tfrac32J+O(\log J)\). By \eqref{eq:coeffbound} the polynomial costs \(O(H^{3/4}Z)=o(H)\). So \(W\le(1+o(1))H\), while \(B_{m_1}\ge(2-o(1))H\).
+
+At level \(m\) apply Lemma~\ref{lem:majorant} with \(\alpha=1/Y\) and \(X=e^{a_0}\). Here \(J/2\le a_0\le H^{2/3}\) and \(\log Y\le10a_0\). The deterministic term is at most \(\frac{H+1}{a_0}(1+\log^+(Y/a_0))\le(m+1)(1+U+R_H)\). Prime powers \(p^\ell\), \(\ell\ge2\), contribute \(O((1+U)\log a_0)=O(J^2)\) by \eqref{eq:coeffbound}, and the error is \(O(1)\). Since \(m\ge H^{1/3}\gg J^2\), the event \(W>B_m\) forces \(|\mathcal Q(t)|>m\), where
+\[
+ \mathcal Q(t)=\sum_{p\le e^{a_0}}\frac{\beta_p}{p^{1/2+it}},\qquad |\beta_p|\le C\big(1+Uy(1-y)\big),\qquad y=\frac{\log p}{a_0} .
+\]
+
+\subsection{The lower quarter}
+
+On \(y\le1/4\), \(\sum|\beta_p|^2/p\ll\log a_0+U^2a_0^{-2}\sum_{p\le e^{a_0/4}}(\log p)^2/p\ll J^2\). Use moment order \(4m\), whose length is at most \(e^{4m\cdot a_0/4}=T\). Lemma~\ref{lem:shortmoments} and Markov's inequality bound the probability that this part exceeds \(m/2\) in modulus by \((CJ^2/m)^{4m}\), a rate of \(4(U-2V-O(1))\) per unit of \(m\).
+
+\subsection{Ordinary bands}
+
+On \(y>1/4\) group the primes by \(j=\lfloor U(1-y)\rfloor\), so \(0\le j\le3U/4\). On band \(j\) the coefficients are \(O(j+1)\) and \(\sum1/p\ll1/U\), so the squared norm is \(O((j+1)^2/U)\). Allocate the threshold \(m/(4(j+1)^2)\) to band \(j\). Together with \(m/2\) for the lower quarter, the thresholds sum to less than \(m\). With order \(r_j=\lfloor m/(1-j/U)\rfloor\) the length is at most \(T\), and Lemma~\ref{lem:shortmoments} bounds the probability for band \(j\) by \((C(j+1)^6/(mU))^{r_j}\). Its negative logarithm is at least
+\begin{equation}\label{eq:ordinaryrate}
+ m(U+V)+m\,\frac{j+jV/U-6\log(j+1)-C}{1-j/U}-O(J).
+\end{equation}
+
+\textbf{Levels with \(\xi<1\).} The fraction in \eqref{eq:ordinaryrate} is bounded below uniformly, and \(c\xi<c\). With the lower quarter and the union over \(O(U)\) bands, this proves the proposition at these levels.
+
+\textbf{Levels with \(\xi\ge1\).} Then \(1\le\xi\le2J\) and \(U=J-2V+\log\xi=J+O(V)\). For \(j>U/2\), \(r_j\ge2m-1\), and \eqref{eq:ordinaryrate} gives a rate of at least \((2-1/m)(U-5V-O(1))\), which exceeds \(U+V+2cJ\ge U+V+c\xi\) for large \(H\). The lower quarter rate \(4(U-2V-O(1))\) exceeds the same quantity. It remains to treat the top bands \(j\le U/2\).
+
+\subsection{Top bands beyond length \texorpdfstring{$T$}{T}}
+
+Fix \(j\le U/2\) and write \(a=a_0(1-j/U)\), \(P=e^a\), \(R=\exp(a-a_0/U)=P^{1-1/(U-j)}\) and \(k=J/a\). Since \(U-j\ge U/2\ge J/4\) for large \(H\), \(R\ge P^{1-4/J}\). Since \(\xi\ge1\), \(a\le a_0\le J^2\), so \(k\ge1/J\).
+
+\textbf{Bands that can reach their threshold.} By Chebyshev the band polynomial has modulus at most \(C(j+1)\sqrt P/a\). If it exceeds \(m/(4(j+1)^2)\), then \(\sqrt P\gg ma/(j+1)^3\ge H/(2(j+1)^3)\ge H/(2J^3)\), hence \(a\ge2J-6V-O(1)\) and \(k\le\tfrac12+\kappa_0\) for large \(H\). Other bands contribute nothing.
+
+\textbf{The moment.} Divide the coefficients by \(C(j+1)\) and apply Theorem~\ref{thm:moments} with
+\[
+ E=\lambda_0\frac{\xi H}J,\qquad r=\Big\lfloor\frac{H+E}a\Big\rfloor .
+\]
+This is admissible, since \(\xi H/J=HJ/a_0=kH(1-j/U)\le kH\). Markov's inequality bounds the probability of exceeding the threshold by \((C(j+1)^6/(mJ))^{r}\). Put \(s=(1+\lambda_0\xi/J)/(1-j/U)\le3\), so that \(r\ge(s-1/m)m\). The negative logarithm divided by \(m\) is at least
+\[
+ (s-1/m)\big[U+V-6\log(j+1)-O(1)\big]\ \ge\ U+V+j+\tfrac12\lambda_0\xi-18\log(j+1)-O(1),
+\]
+because \((s-1)(U+V)\ge j+\lambda_0\xi(U+V)/J\ge j+\lambda_0\xi/2\) and \((U+V)/m=o(1)\). Since \(j-18\log(j+1)\) is bounded below, this is at least \(U+V+c\xi-O(1)\) with \(c=\lambda_0/2\). The union over \(O(J)\) bands completes the proof of Proposition~\ref{prop:tail}. \qed
+
+%=====================================================================
+\section{Joint moments at the edge}\label{sec:joint}
+
+In this section \(Y=b\sqrt L\,Z^{3/2}\) for a fixed \(b>0\), and the level \(m\) and block \(H\) satisfy
+\[
+ \xi=\frac{mJ^2}H\in I_\xi,\qquad \varsigma=\frac Y{HJ}\in I_\varsigma
+\]
+for fixed compact intervals \(I_\xi,I_\varsigma\subset(0,\infty)\). Then \(a_0=J^2/\xi\), \(U=J-2V+O(1)\), \(J=Z/2+O(\log Z)\) and \(\log(Y/a_0)=U+V+\log\varsigma\). All \(o(1)\) terms are uniform over these intervals. For a prime \(p\le e^{a_0}\) define its \emph{edge distance}
+\[
+ w_p=U\Big(1-\frac{\log p}{a_0}\Big).
+\]
+Note that \(\xi H/J=mJ\), that \(m\) and \(a_0\) are \(o(H/J)\), and that \(k=J/a_0=\xi/J\to0\). The primes that matter here are much larger than in the critical range of \S3.
+
+\begin{lemma}[edge coefficients]\label{lem:edgecoeff}
+Let \(\beta_p\) be the coefficient of \(p^{-1/2-it}\) in the polynomial of Lemma~\ref{lem:majorant} with \(\alpha=1/Y\) and \(X=e^{a_0}\). For each fixed \(K\), uniformly for \(0\le w_p\le K\),
+\[
+ \beta_p=-2w_p+o(1).
+\]
+\end{lemma}
+
+\begin{proof}
+With \(y=\log p/a_0\), \(q=1-y\) and \(s=a_0/Y\), the definition of \(a_\alpha\), after the substitution \(n=j+1\), gives
+\[
+ -\beta_p=y\,e^{-sy}\sum_{n\ge1}n\,e^{-(n-1)s}\Big(\frac1{n-q}-\frac{e^{-2qs}}{n+q}\Big).
+\]
+Replacing \(e^{-2qs}\) by \(1\) costs \(O(qs/(1-e^{-s}))=O(q)\). Then \(n(\frac1{n-q}-\frac1{n+q})=2q/n+O(q^3/n^3)\), and \(\sum_ne^{-(n-1)s}/n=\log(1/s)+O(1)\). Since \(\log(1/s)=U+V+\log\varsigma\), \(q=w_p/U\) and \(y=1-q\), the sum is \(2w_p(1+O(V/U))+O(w_p^2/U)+O(q)=2w_p+o(1)\).
+\end{proof}
+
+The coarser bound \eqref{eq:coeffbound} is not enough here, since its error term is of the same size as the main term at the edge.
+
+\subsection{A residue count}
+
+The large conductors will be treated with Lemma~\ref{lem:pascadi}, after splitting the prime tuples into three groups of proportions \(\mu=\nu=1-\theta-10\varepsilon\) and \(\lambda=2\theta-1+20\varepsilon\). The next lemma checks Pascadi's conditions for these proportions.
+
+\begin{lemma}[Pascadi's conditions]\label{lem:margins}
+Fix \(1/2\le\theta<66/107\) and take \(\varepsilon>0\) sufficiently small in terms of \(\theta\) that \(\nu>\lambda>0\). Let \(x_*=MNL'\) and \(\Delta=5-4\vartheta-(8-6\vartheta)\theta\), and suppose
+\[
+ (M,N,L',R)=\big(x_*^{\mu+o(1)},\,x_*^{\nu+o(1)},\,x_*^{\lambda+o(1)},\,x_*^{\theta+o(1)}\big).
+\]
+Then the seven conditions of Lemma~\ref{lem:pascadi} hold with the following margins up to \(o(1)\), in powers of \(x_*\):
+\[
+\begin{gathered}
+ \theta-\tfrac{1-\varepsilon}2,\quad 5\varepsilon,\quad \tfrac23-\theta-16\varepsilon,\quad 2-3\theta-70\varepsilon,\quad 8\varepsilon,\\
+ \Delta-(117-60\vartheta)\varepsilon,\quad \Delta-(105-60\vartheta)\varepsilon .
+\end{gathered}
+\]
+Since \((5-4\vartheta)/(8-6\vartheta)\) decreases in \(\vartheta\), \(\Delta>0\) for all \(\vartheta\in[0,7/32]\) when \(\theta<66/107\). All margins are positive for \(\varepsilon\) small enough in terms of \(\theta\).
+\end{lemma}
+
+\begin{proof}
+Direct computation from \(\mu+\nu+\lambda=1\). For instance \(9\nu+8\lambda=1+7\theta+70\varepsilon\) gives the fourth margin, and \(4\nu+7\lambda+2\vartheta(\nu-\lambda)=-3+10\theta+100\varepsilon+2\vartheta(2-3\theta-30\varepsilon)\) gives the sixth.
+\end{proof}
+
+
+\begin{proposition}[residue count]\label{prop:residue}
+Fix \(K>0\) and \(0<\eta<\theta<66/107\). Let \(P=e^{a_0}\), \(\cP=\{p:P^{1-K/U}\le p\le P\}\), \(D=\exp(\eta\xi H/J)\), \(Q=T^\theta\), and let \(\cD\) be the set of integers in \((Q/P,Q]\) all of whose prime factors lie in \(\cP\). Let \(u=m(1+O_K(1/J))\). For \(0<|h|\le D\) put
+\[
+ C_u(h)=\sum_{\substack{d\in\cD\\(d,h)=1}}\ \sum_{\substack{p_1,\dots,p_u\in\cP\\ b=p_1\cdots p_u\equiv h\ (\mathrm{mod}\ d)}}\frac1b .
+\]
+Then, uniformly in \(h\) and in the parameters,
+\[
+ C_u(h)\le J^{-u}\exp\{-\theta\xi H/J+o(H/J)\}.
+\]
+\end{proposition}
+
+\begin{proof}
+Put \(\varpi=\sum_{p\in\cP}1/p\ll_K1/J\), \(S_d(\chi)=\sum_{p\in\cP}\chi(p)/p\) and \(\kappa=(J-V)/a_0\), so that \(P^\kappa=H/J\). Fix \(\varepsilon>0\), small in terms of \(\theta\), and put \(D_*=T^{\varepsilon/2}\).
+
+\emph{Weight above a conductor.} Every \(d\in\cD\) has \(\Omega(d)\le\log Q/\log(P^{1-K/U})=O_K(m)\) prime factors, all larger than \(P^{1/2}\), so \(1/\varphi(d)\ll P/Q\). As in \eqref{eq:weightconductor}, Rankin's bound at \(1-\kappa\) gives, for \(f\ge1\),
+\begin{equation}\label{eq:weightjoint}
+ \sum_{\substack{d\in\cD\\ f\mid d}}\frac1{\varphi(d)}\le\exp\big(O_K(m+a_0)\big)Q^{-\kappa}f^{\kappa-1},
+\end{equation}
+since the logarithm of the Euler product at \(1-\kappa\) is \(O(P^\kappa\varpi)=O_K(H/J^2)=O_K(m/\xi)\).
+
+\emph{Small conductors.} For \((h,d)=1\) split
+\[
+ \mathbf 1_{b\equiv h\,(d)}=\frac1{\varphi(d)}\sum_{\substack{\chi\bmod d\\ \mathrm{cond}(\chi)\le D_*}}\chi(b)\overline{\chi(h)}+\mathcal E_{D_*}(b\bar h;d),
+\]
+in the notation of Lemma~\ref{lem:pascadi}. The first part contributes at most
+\[
+ \sum_{d\in\cD}\frac1{\varphi(d)}\sum_{\substack{\chi\bmod d\\ \mathrm{cond}(\chi)\le D_*}}|S_d(\chi)|^u
+\]
+to \(C_u(h)\). On a dyadic range \(F\le f<2F\) of conductors, \(F\le D_*\), put \(v=\lfloor2\log F/a_0\rfloor\). Then \(2v\le2\varepsilon m<u\) for \(\varepsilon<1/4\). Repeat the proof in \S4.3 on \(\cP\), using \(P^{1-K/U}\) as lower cutoff. Here \(vJ\ll mJ\ll H\) and the induction error for the normalized prime sum is \(O_K(H/P^{1-K/U})\). Counting directly for \(v=0\), we obtain
+\[
+ \sum_{F\le f<2F}\ \sideset{}{^*}\sum_{\chi_*\bmod f}\max_{\substack{d\in\cD\\ f\mid d}}|J\,S_d(\chi)|^{2v}\le\exp\big(O_K(m)\big)F^2e^{-(1-\varrho)va_0},
+\]
+with \(\varrho=K/U+(J+C_K)/a_0=O_K(1/J)\),
+where a maximum over an empty set is zero and \(\chi\) is the character modulo \(d\) induced by \(\chi_*\). Extract the remaining \(u-2v\) powers by \(|J\,S_d|\le C_K\), at cost \(\exp(O_K(m))\). By \eqref{eq:weightjoint} this range contributes, after division by \(J^{-u}\), at most
+\[
+\begin{aligned}
+ \exp\big(O_K(m+a_0)\big)Q^{-\kappa}F^{1+\kappa}e^{-(1-\varrho)va_0}
+ &\le\exp\big(O_K(m+a_0)\big)Q^{-\kappa}F^{-1+\kappa+2\varrho}\\
+ &\le\exp\big(O_K(m+a_0)\big)Q^{-\kappa}.
+\end{aligned}
+\]
+There are \(O(H)\) ranges, and \(\log Q^\kappa=\theta\xi(1-V/J)H/J\). Since \(m+a_0+\log H+\xi VH/J^2=o(H/J)\), the small conductors contribute at most \(J^{-u}\exp\{-\theta\xi H/J+o(H/J)\}\).
+
+\emph{The case \(\theta<1/2\).} Then the same argument covers all conductors \(F\le Q\), using \(v=\min(\lfloor2\log F/a_0\rfloor,\lfloor u/2\rfloor)\). When the cap is active, the last two factors above are at most \(F^{1+\kappa}e^{-(1-\varrho)\lfloor u/2\rfloor a_0}\le T^{\theta-1/2+o(1)}\), since \(ua_0=H(1+O_K(1/J))\). This saves a power of \(T\), which is far more than needed. So the proposition holds for \(\theta<1/2\) with the multiplicative large sieve alone.
+
+\emph{Large conductors, \(1/2\le\theta<66/107\).} It remains to bound the contribution of \(\mathcal E_{D_*}\). Split the \(u\) ordered positions into three consecutive groups of lengths \(u_1,u_2,u_3\), with \(u_1/u\), \(u_2/u\), \(u_3/u\) within \(1/u\) of
+\[
+ \mu=\nu=1-\theta-10\varepsilon,\qquad\lambda=2\theta-1+20\varepsilon ,
+\]
+and \(u_1+u_2+u_3=u\). An ordered \(u\)-tuple is the same as a triple of ordered tuples of these lengths. For \(i=1,2,3\) let \(\gamma_i(n)\) be the number of ordered \(u_i\)-tuples from \(\cP\) with product \(n\), divided by \(n\). Then
+\[
+ \sum_{\substack{p_1,\dots,p_u\in\cP}}\frac{\mathcal E_{D_*}(p_1\cdots p_u\bar h;d)}{p_1\cdots p_u}=\sum_{n_1,n_2,n_3}\gamma_1(n_1)\gamma_2(n_2)\gamma_3(n_3)\,\mathcal E_{D_*}(n_1n_2n_3\bar h;d).
+\]
+Split \(n_1,n_2,n_3\) and \(d\) into dyadic ranges \(n_1\sim M\), \(n_2\sim N\), \(n_3\sim L'\), \(d\sim R'\). Each nonempty box has \(\log n_i=u_ia_0(1+O_K(1/U))\) and \(ua_0=H(1+O_K(1/J))\). So \(x_*=MNL'=T^{1+o(1)}\) and \((M,N,L',R')=(x_*^{\mu+o(1)},x_*^{\nu+o(1)},x_*^{\lambda+o(1)},x_*^{\theta+o(1)})\), uniformly. By Lemma~\ref{lem:margins}, the conditions of Lemma~\ref{lem:pascadi} hold on every box for large \(T\). We take \(a_1=h\), \(a_2=1\) and use \(D_*=T^{\varepsilon/2}\le x_*^\varepsilon\) as Pascadi's conductor cutoff. The shift satisfies \(|h|\le D=\exp(\eta\xi H/J)=T^{o(1)}\le x_*^\delta\), and the condition \((d,h)=1\) is Pascadi's condition \((r,a_1a_2)=1\). The sequences \(\alpha=M\gamma_1/u_1!\), \(\beta=N\gamma_2/u_2!\) and \(\gamma=L'\gamma_3/u_3!\) are \(1\)-bounded and independent of \(d\). Restricting to \(d\in\cD\) is allowed because Lemma~\ref{lem:pascadi} bounds a sum of absolute values. So each box contributes at most
+\[
+ \frac{u_1!\,u_2!\,u_3!}{MNL'}\cdot\frac{x_*(\log x_*)^4}{\min(x_*^\delta,\sqrt{D_*})}\le u!\,T^{-\delta'}
+\]
+for some fixed \(\delta'>0\). There are \(O(H^4)\) boxes, and \(\log u!=O(mU)=o(H)\). So the large conductors contribute \(T^{-\delta'/2}\), which is smaller than \(J^{-u}\exp(-\theta\xi H/J)=\exp(-o(H))\).
+\end{proof}
+
+\subsection{Mixed moments}
+
+\begin{proposition}[mixed moments beyond length \(T\)]\label{prop:joint}
+Fix \(K\) and a partition of \([0,K)\) into finitely many intervals \(I_i=[w_i,w_{i+1})\) of positive length, and fix \(0<\eta<66/107\). Let \(P_i(t)=\sum_{w_p\in I_i}c_pp^{-1/2-it}\) with \(|c_p|\le C_K\), and suppose \(\sum_{w_p\in I_i}|c_p|^2/p=(D_i+o(1))/U\) with \(D_i>0\). For nonnegative integers \(r_i\) with \(\sum_ir_i=m(1+O_K(1/J))\) and
+\begin{equation}\label{eq:jointlength}
+ \sum_ir_i\,a_0\Big(1-\frac{w_i}U\Big)\le H+\eta\,\frac{\xi H}J,
+\end{equation}
+we have
+\[
+ \E\prod_i|P_i(t)|^{2r_i}\le e^{o(m)}\prod_ir_i!\Big(\frac{D_i}U\Big)^{r_i}.
+\]
+\end{proposition}
+
+\begin{proof}
+Put \(r=\sum_ir_i\) and \(D=\exp(\eta\xi H/J)\). Expand \(\prod_iP_i^{r_i}\) as a sum over products \(n\) of ordered tuples, \(r_i\) primes from the \(i\)th band, and integrate against \(K_T\). By \eqref{eq:jointlength} every product is at most \(TD\), so the surviving pairs have \(|n-n'|\le D\). The diagonal pairs \(n=n'\) give at most the right side: by unique factorization and since the bands are disjoint, two tuples with equal products agree up to orderings inside each band, and \(\sum_{w_p\in I_i}|c_p|^2/p=(D_i+o(1))/U\) with \(D_i>0\) fixed, so \((1+o(1))^r=e^{o(m)}\).
+
+For the off-diagonal pairs, bound the weight by \((nn')^{-1/2}\le2/n\), the coefficients by \(C_K\) per prime, and pay at most \(r!\) for the orderings of the second tuple. Cancel \(g=(n,n')\), leaving \(u=r-\Omega(g)\) primes on each side. Since \(g\le D\), \(\Omega(g)\le\log D/((1-K/U)a_0)=O_K(m/J)\). The positions and values of the cancelled primes cost at most \(\binom r{\Omega(g)}(C_K/J)^{\Omega(g)}\). The remaining first tuple, now unrestricted among \(u\)-tuples from \(\cP=\bigcup_i\{w_p\in I_i\}\), and the reduced difference \(h\) are counted as in \S4.1. The second reduced product is at least \(P^{u(1-K/U)}=T^{1+o(1)}>Q\). Multiplying its factors until first exceeding \(Q/P\) gives a divisor in \(\cD\), so Proposition~\ref{prop:residue} applies with some fixed \(\theta\in(\eta,66/107)\). Summing over \(|h|\le D\) and over \(\Omega(g)\), the off-diagonal is at most
+\[
+ r!\,J^{-r}\exp\big\{O_K(r)-(\theta-\eta)\xi H/J+o(H/J)\big\}.
+\]
+Finally \(r!J^{-r}\big/\prod_ir_i!(D_i/U)^{r_i}\le(\#\{i\})^r\prod_i(U/(JD_i))^{r_i}\le\exp(O_{K,\{I_i\}}(m))\), and \(\xi H/J=mJ\). So the off-diagonal is bounded by the diagonal budget \(\prod_i r_i!(D_i/U)^{r_i}\) times \(\exp(-(\theta-\eta)mJ/2)\) for large \(H\).
+\end{proof}
+
+\subsection{The sharp tail}
+
+\begin{proposition}[sharp tail at the edge]\label{prop:sharptail}
+Let \(g\colon[0,\infty)\to[0,\infty)\) be continuous, positive on \((0,\infty)\), with \(g(w)\ll1+w\), and fix \(A_g\ge0\). Suppose \(W\) is majorized by a deterministic term at most \(m[U+\log(Y/H)+A_g+o(1)]\) and the real part of a prime-power polynomial supported on \(n\le e^{a_0}\) with coefficients independent of \(t\), whose prime coefficients satisfy \(c_p=-2g(w_p)+o(1)\) uniformly on each fixed range \(0\le w_p\le K\), whose coefficients satisfy \eqref{eq:coeffbound} throughout, and whose higher prime powers cost \(o(m)\). Put
+\[
+ \cV_g=4\int_0^\infty g(w)^2e^{-w}\,dw .
+\]
+Then for every fixed \(0<\eta<66/107\),
+\[
+ \log\Pr\big\{W>m[U+\log(Y/H)+2+A_g]\big\}\ \le\ -m\Big[U+V+1+\log\frac4{\cV_g}+\eta\xi-o(1)\Big].
+\]
+\end{proposition}
+
+For the majorant of Lemma~\ref{lem:majorant}, Lemma~\ref{lem:edgecoeff} gives \(g(w)=w\), \(A_g=0\) and \(\cV_g=8\).
+
+\begin{proof}
+Write \(\mathcal T=U+V+1+\log(4/\cV_g)+\eta\xi\). On the compact rectangle, \(\mathcal T=U+V+O(1)\). Fix \(\epsilon>0\) and a mesh width \(\Delta>0\).
+
+\emph{Reduction.} Since \(\log(Y/a_0)=U+\log(Y/H)\), the event forces the real part of the prime polynomial, and hence its modulus, to be at least \((2-o(1))m\).
+
+\emph{Primes away from the edge.} Allocate the threshold \(\epsilon m/2\) to the primes with \(\log p\le a_0/4\), and \(\epsilon m/(4(j+1)^2)\) to the band \(j=\lfloor w_p\rfloor\) for \(j\ge K\) and \(\log p>a_0/4\). These thresholds sum to less than \(\epsilon m\). As in \S5.2 and \S5.3, with moment orders \(4m\) and \(\lfloor m/(1-j/U)\rfloor\) and Lemma~\ref{lem:shortmoments}, the negative logarithms of the probabilities, divided by \(m\), are at least \(4(U-2V-O_\epsilon(1))\) and
+\[
+ U+V+\frac{j+jV/U-6\log(j+1)-O_\epsilon(1)}{1-j/U}-o(1)\ \ge\ U+V+j-6\log(j+1)-O_\epsilon(1)
+\]
+respectively. Choose an integer \(K\) so large, in terms of \(\epsilon\), \(g\) and the compact rectangle, that both exceed \(\mathcal T+1\) for \(j\ge K\). There are \(O(J)\) bands, so the union of these events has probability at most \(\exp\{-m(\mathcal T+1-o(1))\}\).
+
+\emph{Profiles at the edge.} Outside that union, the edge polynomial \(\sum_{w_p<K}c_pp^{-1/2-it}\) has modulus at least \((2-2\epsilon)m\). Partition \([0,K)\) into intervals \(I_i=[w_i,w_{i+1})\) of length at most \(\Delta\), and let \(P_i\) be the corresponding polynomials. By partial summation and \(\sum_{p\le z}1/p=\log\log z+c_0+O(1/\log z)\), with \(1/a_0=o(1/U)\), \(\sum_{w_p\in I_i}|c_p|^2/p=(D_i+o(1))/U\) with \(D_i=\int_{I_i}4g(w)^2dw>0\). Cap each \(|P_i(t)|/m\) at \(2\), then round down to a multiple of \(\epsilon/\#\{i\}\). This leaves finitely many profiles \((c_i)\), each with \(c_i\ge0\) and \(\sum_ic_i\ge2-3\epsilon\), such that every remaining \(t\) satisfies \(|P_i(t)|\ge c_im\) for all \(i\) for one of them.
+
+\emph{One profile.} Fix a profile and discard the indices with \(c_i=0\). Put
+\[
+ D_\sharp=\sum_i\frac{e^{w_i}c_i^2}{D_i},\qquad \alpha_i=\frac{e^{w_i}c_i^2}{D_iD_\sharp},\qquad \bar w=\sum_i\alpha_iw_i,\qquad r_i=\Big\lfloor\alpha_i\,m\,\frac{1+\eta\xi/J}{1-\bar w/U}\Big\rfloor .
+\]
+Since \(\sum_i\alpha_i(1-w_i/U)=1-\bar w/U\), these orders satisfy \eqref{eq:jointlength}, and \(\sum_ir_i=m(1+O_K(1/J))\). Markov's inequality and Proposition~\ref{prop:joint} bound the probability of the profile by
+\[
+ e^{o(m)}\prod_ir_i!\Big(\frac{D_i}U\Big)^{r_i}(c_im)^{-2r_i}.
+\]
+By Stirling's formula, its negative logarithm divided by \(m\) is at least
+\[
+\begin{aligned}
+ \frac1m\sum_ir_i\Big[\log\frac{c_i^2m^2U}{r_iD_i}+1\Big]-o(1)
+ &=U+V+1+\eta\xi+\bar w+\sum_i\alpha_i\log\frac{c_i^2}{\alpha_iD_i}+o(1)\\
+ &=U+V+1+\eta\xi+\log D_\sharp+o(1).
+\end{aligned}
+\]
+Here we used \(\log m=U\), \(\log U=V+o(1)\) and \(U/J\to1\). The expansion of \(r_i/m\) against the leading term \(U+V\) supplies \(\eta\xi+\bar w+o(1)\). All errors are uniform over the finitely many profiles.
+
+\emph{Cauchy--Schwarz.} We have \((\sum_ic_i)^2\le D_\sharp\sum_ie^{-w_i}D_i\), and
+\[
+ \sum_ie^{-w_i}D_i\le e^\Delta\int_0^\infty4g(w)^2e^{-w}\,dw=e^\Delta\cV_g .
+\] So \(\log D_\sharp\ge\log(4/\cV_g)+2\log(1-\tfrac32\epsilon)-\Delta\).
+
+\emph{Conclusion.} Take the union over the finitely many profiles, let \(H\to\infty\), and then let \(\epsilon,\Delta\to0\).
+\end{proof}
+
+The weight \(e^{-w}\) in \(\cV_g\) records the gain from longer moments: a band at edge distance \(w\) allows moment orders larger by the factor \((1-w/U)^{-1}\), which raises the rate by about \(w\) per unit of \(m\).
+
+%=====================================================================
+\section{A tapered majorant}\label{sec:taper}
+
+Fix \(\beta>0\). For \(\Upsilon\ge1\) let \(\psi_0(x)=1-\exp(-\beta\Upsilon(\tfrac12-|x|))\) on \(|x|\le\tfrac12\), zero elsewhere, and \(\psi=\psi_0/\int \psi_0\). Write \(C_\psi=\psi*\psi\) for its autocorrelation, \(F(u)=(\sin(u/2)/(u/2))^2\) and \(F_\psi(u)=(\int \psi(x)e^{iux}dx)^2\).
+
+\begin{lemma}[tapered majorant]\label{lem:taper}
+Assume RH. In the setting of Lemma~\ref{lem:majorant}, put \(s=\alpha A_0\le\tfrac12\) and
+\[
+ \lambda_s=\int_s^1\frac1{1+v^2}\Big(\frac v{2\sinh(v/2)}\Big)^2\frac{dv}v=\log\frac1s+O(1).
+\]
+Then the inequality of Lemma~\ref{lem:majorant} remains true after adding to its right side the deterministic term
+\[
+ \frac{\log(t/(2\pi))}{A_0}\,\lambda_s\big(C_\psi(0)-1\big)
+\]
+and, to the coefficient of \(n^{-1/2-it}\) for \(n=p^\ell\le X\), the term
+\begin{equation}\label{eq:tapercoeff}
+ -\frac{2\lambda_s\,y_n}{\ell}\big(C_\psi(y_n)-(1-y_n)\big),\qquad y_n=\frac{\log n}{A_0}.
+\end{equation}
+Here \(C_\psi(0)=1+1/(\beta\Upsilon)+O_\beta(\Upsilon^{-2})\), and the added coefficients are \(O_\beta(\lambda_sy_n/(\ell\Upsilon))\).
+\end{lemma}
+
+The proof is in Appendix~A.2. The kernel \(\tfrac12M_\Delta(z)+\lambda_s(F_\psi(A_0z)-F(A_0z))\) still majorizes \(\tfrac12\log\frac{4+z^2}{\alpha^2+z^2}\). The reason is that the excess of \(\tfrac12M_\Delta\) over this target is at least \(\lambda_sF(A_0z)\) for \(|A_0z|\ge1\), and \(F_\psi\ge F\) on \(|u|\le1\).
+
+\begin{lemma}[cost and edge profile of the tapered majorant]\label{lem:taperedge}
+In the setting of \S6 apply Lemma~\ref{lem:taper} with \(\alpha=1/Y\), \(A_0=a_0\) and \(\Upsilon=U\). Then:
+\begin{enumerate}
+\item[(i)] the total deterministic term is at most \(m[U+\log(Y/H)+1/\beta+o(1)]\);
+\item[(ii)] uniformly for \(0\le w_p\le K\), the prime coefficients are \(-2G_\beta(w_p)+o(1)\), where
+\begin{equation}\label{eq:Gbeta}
+ G_\beta(w)=\int_0^w\big(1-e^{-\beta v}\big)\big(1-e^{-\beta(w-v)}\big)dv=w-q+(w+q)e^{-\beta w},\qquad q=\frac2\beta ;
+\end{equation}
+\item[(iii)] the bound \eqref{eq:coeffbound} still holds for all coefficients, and higher prime powers cost \(O(J^2)=o(m)\).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Here \(s=a_0/Y\) and \(\lambda_s=\log(Y/a_0)+O(1)=U+V+\log\varsigma+O(1)\), so \(\lambda_s/U\to1\).
+
+(i) The deterministic term of Lemma~\ref{lem:majorant} is \(m\log(Y/a_0)+o(m)=m[U+\log(Y/H)]+o(m)\) (\S6). The added term is \(\frac{\log(t/(2\pi))}{a_0}\lambda_s(C_\psi(0)-1)=(m+O(1))\lambda_s\big(\frac1{\beta U}+O(U^{-2})\big)=m(1/\beta+o(1))\).
+
+(ii) Let \(y=1-w/U\) with \(0\le w\le K\). For large \(U\) the support of \(x\mapsto \psi(x)\psi(y-x)\) is \([y-\tfrac12,\tfrac12]\), on the positive half of \(I\). The substitution \(x=\tfrac12-v/U\) gives \(\psi(x)=(1-e^{-\beta v})/N\) and \(\psi(y-x)=(1-e^{-\beta(w-v)})/N\), with \(N=\int \psi_0=1+O(1/U)\) and \(|dx|=dv/U\) after reversing the endpoints. So \(C_\psi(y)=G_\beta(w)/(UN^2)\), and \(C_\psi(y)-(1-y)=(G_\beta(w)-w+o(1))/U\). By \eqref{eq:tapercoeff} with \(\ell=1\), the added coefficient is \(-2(\lambda_s/U)\,y\,(G_\beta(w)-w+o(1))=-2(G_\beta(w)-w)+o(1)\). Adding the coefficient \(-2w+o(1)\) of Lemma~\ref{lem:edgecoeff} gives \(-2G_\beta(w)+o(1)\). The closed form in \eqref{eq:Gbeta} follows by integrating \(1-e^{-\beta v}-e^{-\beta(w-v)}+e^{-\beta w}\).
+
+(iii) By the last statement of Lemma~\ref{lem:taper}, the added coefficients are \(O(y_n/\ell)\), since \(\lambda_s/U=O(1)\). This keeps \eqref{eq:coeffbound}, and the higher prime powers cost \(O(J^2)\) as before.
+\end{proof}
+
+Since \(G_\beta(w)>0\) for \(w>0\) and \(G_\beta(w)\le w\), Proposition~\ref{prop:sharptail} applies with \(g=G_\beta\) and \(A_g=1/\beta\).
+
+\begin{corollary}\label{cor:tapertail}
+Assume RH. In the setting of \S6, for every fixed \(\beta>0\) and \(0<\eta<66/107\),
+\[
+ \log\Pr\Big\{W>m\Big[U+\log\frac YH+2+\frac1\beta\Big]\Big\}\le-m\Big[U+V+1+\log\frac4{\cV_\beta}+\eta\xi-o(1)\Big],
+\]
+where
+\begin{equation}\label{eq:Vbeta}
+ \cV_\beta=4\int_0^\infty e^{-w}G_\beta(w)^2\,dw
+ =4\Big[2-2q+q^2+\frac4{(1+\beta)^3}-\frac{2q^2}{1+\beta}+\frac2{(1+2\beta)^3}+\frac{2q}{(1+2\beta)^2}+\frac{q^2}{1+2\beta}\Big].
+\end{equation}
+In particular \(\cV_{1/2}=11/27\) and \(\cV_{4/9}=3395584/10793861\). For the untapered majorant the corresponding values are \(A=0\) and \(\cV=8\).
+\end{corollary}
+
+\begin{proof}
+Lemma~\ref{lem:taperedge} and Proposition~\ref{prop:sharptail} with \(g=G_\beta\) and \(A_g=1/\beta\). The closed form \eqref{eq:Vbeta} follows by expanding \(G_\beta^2\) and using \(\int_0^\infty w^ie^{-cw}dw=i!/c^{i+1}\) with \(c=1\), \(1+\beta\) and \(1+2\beta\). It was checked exactly in rational arithmetic at \(\beta=\tfrac13,\tfrac49,\tfrac12,1\), and against numerical integration.
+\end{proof}
+
+%=====================================================================
+\section{Proof of Theorem \ref{thm:main}}\label{sec:proof}
+
+\subsection{The first moment of \texorpdfstring{$1/|\zeta|$}{1/|zeta|}}
+
+\begin{proposition}\label{prop:firstmoment}
+Assume RH. Let \(Y=b\sqrt L\,Z^{3/2}\) with \(b>0\) fixed.
+\begin{enumerate}
+\item[(i)] Uniformly for \(L^{1/3}\le H\le2L+1\), \(\log\E e^W\le C Y/Z^3\).
+\item[(ii)] Fix \(A\ge1\), \(\cV>0\) and \(0<\eta<66/107\), and suppose that in the setting of \S6
+\begin{equation}\label{eq:admissible}
+ \log\Pr\Big\{W>m\Big[U+\log\frac YH+2+A\Big]\Big\}\le-m\Big[U+V+1+\log\frac4{\cV}+\eta\xi-o(1)\Big].
+\end{equation}
+Then, uniformly for \(L^{1/3}\le H\le2L+1\),
+\[
+ \log\E e^W\le\Big(\frac{2\cV e^{A-1}}\eta+o(1)\Big)\frac Y{Z^3}.
+\]
+By Corollary~\ref{cor:tapertail}, \eqref{eq:admissible} holds with \((A,\cV)=(1/\beta,\cV_\beta)\) for every fixed \(0<\beta\le1\). By \S8.3 it holds with \((A,\cV)=(389/128,407/2916)\).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Let \(A\ge1\) be as in (ii), or \(A=1\) for (i). Put \(m_0=\lceil H^{1/3}\rceil\), \(m_1=\lfloor2H/J\rfloor\) and
+\[
+ B'_m=m\big[U+R_H+2+A\big]\ \ge\ B_m .
+\]
+Split \(\E e^W\) into the bin \(\{W\le B'_{m_0}\}\) and the bins \(\{B'_m<W\le B'_{m+1}\}\), \(m_0\le m<m_1\). By Proposition~\ref{prop:tail}, \(W\le B_{m_1}\le B'_{m_1}\), so these bins cover the block. There are polynomially many in \(L\), so it suffices to bound the logarithmic cost \(B'_{m+1}+\log\Pr(W>B'_m)\) of each bin.
+
+The first bin costs \(B'_{m_0}=O(H^{1/3}Z)=o(Y/Z^3)\). Since \(B'_{m+1}-B'_m=O(Z)\) and \(B'_m\ge B_m\), Proposition~\ref{prop:tail} bounds the cost of bin \(m\) by
+\[
+ m\big[R_H-V-c\xi+O(1)\big]+O(Z).
+\]
+If \(Y\le H\) then \(R_H=0\) and this is bounded above by \(O(Z)\) for large \(H\). If \(Y>H\) then \(R_H-V=\log\varsigma\) and \(m=\xi Y/(\varsigma J^3)\), so the cost is at most
+\begin{equation}\label{eq:binPhi}
+ \frac Y{J^3}\,\Phi(\xi,\varsigma)+O(Z),\qquad \Phi(\xi,\varsigma)=\frac\xi\varsigma\,\big[\log\varsigma+C_1-c\xi\big]_+,
+\end{equation}
+for a constant \(C_1\). For fixed \(\xi\), the maximum of \((\log\varsigma+C_1-c\xi)/\varsigma\) over \(\varsigma>0\) is \(e^{C_1-c\xi-1}\). Hence \(\Phi\le\xi e^{C_1-c\xi-1}\le e^{C_1-2}/c\) is bounded. Since \(J\ge Z/3\) this proves (i).
+
+For (ii), \(\Phi\) tends to zero uniformly outside compact subsets of \((0,\infty)^2\). Indeed \(\Phi=0\) for \(\varsigma<e^{-C_1}\), \(\Phi\le\xi e^{C_1-1}\), \(\Phi\le\xi e^{C_1-c\xi-1}\), and \(\Phi\le(\log\varsigma+C_1)^2/(4c\varsigma)\) by maximizing in \(\xi\). Given \(\epsilon>0\) choose compact intervals \(I_\xi,I_\varsigma\) with \(\Phi\le\epsilon\) outside \(I_\xi\times I_\varsigma\). Those bins cost at most \(27\epsilon Y/Z^3+O(Z)\).
+
+For bins with \((\xi,\varsigma)\in I_\xi\times I_\varsigma\) we have \(H=Y/(J\varsigma)\), so \(J=Z/2+O(\log Z)\), and the setting of \S6 applies. By \eqref{eq:admissible} and \(B'_{m+1}\le m[U+\log(Y/H)+2+A]+O(Z)\), the cost of such a bin is at most
+\[
+ \frac Y{J^3}\cdot\frac\xi\varsigma\Big[\log\Big(\frac{\cV e^{1+A}}4\,\varsigma\Big)-\eta\xi+o(1)\Big]+O(Z).
+\]
+For fixed \(\xi\) the maximum over \(\varsigma\) of \((\log(\omega'\varsigma)-\eta\xi)/\varsigma\) is \(\omega' e^{-1-\eta\xi}\). The maximum over \(\xi\) of \(\xi\omega' e^{-1-\eta\xi}\) is \(\omega' e^{-2}/\eta\), at \(\xi=1/\eta\). With \(\omega'=\cV e^{1+A}/4\) the cost is at most
+\[
+ \Big(\frac{\cV e^{A-1}}{4\eta}+o(1)\Big)\frac Y{J^3}+O(Z)
+ =\Big(\frac{2\cV e^{A-1}}{\eta}+o(1)\Big)\frac Y{Z^3}+O(Z),
+\]
+uniformly on the compact rectangle. Since \(\epsilon\) is arbitrary, this proves (ii).
+\end{proof}
+
+The optimization concerns an upper bound only. It locates the levels that dominate the bound, \(\xi=1/\eta\) and \(\varsigma=4e^{1-A}/\cV\), not the levels where \(1/|\zeta|\) is actually large.
+
+\subsection{Perron's formula}
+
+Since \(M(x)=M(\lfloor x\rfloor+1/2)\), we may take \(x\) to be a half-integer. Replacing \(x\) by \(x+O(1)\) changes \(\sqrt x\) and the exponent by factors tending to one. Let \(\sigma_1=1+1/L\) and \(T_0=x^2\). Truncated Perron gives
+\[
+ M(x)=\frac1{2\pi i}\int_{\sigma_1-iT_0}^{\sigma_1+iT_0}\frac{x^z}{z\,\zeta(z)}\,dz+O(L/x).
+\]
+Indeed, outside \(x/2<n<2x\) the error is \(O(x^{\sigma_1}\zeta(\sigma_1)/T_0)\). Inside that range use \(|\mu(n)|\le1\), \(|\log(x/n)|\gg|x-n|/x\) and \(\sum_{x/2<n<2x}|x-n|^{-1}\ll L\). Move the line to \(\sigma_0=\tfrac12+1/Y\). RH excludes poles of the integrand in the rectangle, and \(1/\zeta\) vanishes at one.
+
+\textbf{Horizontal segments.} By conjugation consider \(t=T_0\). Put \(H_0=2L\), \(A_0=\tfrac32\log H_0\) and \(X=e^{A_0}\). For \(\alpha\in[1/Y,\sigma_1-\tfrac12]\) the hypotheses of Lemma~\ref{lem:majorant} hold uniformly, and \(1-e^{-\alpha A_0}\ge1/Y\) for large \(x\). So the deterministic term is at most \(H_0\log Y/(\tfrac32\log H_0)=(\tfrac13+o(1))H_0\). By \eqref{eq:coeffbound} the polynomial is \(O(H_0^{3/4}(1+\log Y))=o(H_0)\). Hence \(|1/\zeta|\le x^{2/3+o(1)}\) on both segments, and their contribution is \(O(x^{-1/3+o(1)})\).
+
+\textbf{Low heights.} Here \(x^{\sigma_0}=\sqrt x\,e^{L/Y}\). For \(|t|\le e^{L^{1/3}}\) compare the completed function \(\widehat\zeta(z)=\tfrac12z(z-1)\pi^{-z/2}\Gamma(z/2)\zeta(z)\) at \(\sigma_0+it\) and \(\tfrac32+it\). Under RH its Hadamard product gives
+\[
+ \log\Big|\frac{\widehat\zeta(3/2+it)}{\widehat\zeta(\sigma_0+it)}\Big|=\frac12\sum_\gamma\log\frac{1+(t-\gamma)^2}{Y^{-2}+(t-\gamma)^2},
+\]
+with zeros counted with multiplicity. The \(O(\log(2+|t|))\) zeros with \(|t-\gamma|\le1\) cost at most \(\log Y\) each, and the others cost \(O(\log(2+|t|))\) in total. Stirling and absolute convergence at \(\tfrac32\) give \(|\zeta(\sigma_0+it)|^{-1}\le\exp(O(\log(2+|t|)\log Y))=\exp(O(L^{1/3}Z))\). Integration against \(dt/|\sigma_0+it|\) costs a factor \(O(1+L^{1/3})\).
+
+\textbf{Remaining heights.} Cover \(e^{L^{1/3}}\le t\le x^2\) by \(O(L)\) dyadic blocks \([T,2T]\), extending the last one if necessary. On each block \(L^{1/3}\le H\le2L+1\) and \(|\sigma_0+it|\ge T\), so
+\[
+ \int_T^{2T}\frac{dt}{|\sigma_0+it|\,|\zeta(\sigma_0+it)|}\le\E e^W .
+\]
+Negative heights follow by conjugation.
+
+\textbf{Conclusion.} Since \(L^{1/3}Z+\log L=o(\sqrt L/Z^{3/2})\), Proposition~\ref{prop:firstmoment}(ii) gives, for fixed \(b\), \(\eta\) and a pair \((A,\cV)\) satisfying \eqref{eq:admissible},
+\[
+ |M(x)|\le\sqrt x\exp\Big\{\frac LY+\Big(\frac{2\cV e^{A-1}}\eta+o(1)\Big)\frac Y{Z^3}\Big\}
+ =\sqrt x\exp\Big\{\Big(\frac1b+\omega b+o(1)\Big)\frac{\sqrt L}{Z^{3/2}}\Big\},
+\]
+with \(\omega=2\cV e^{A-1}/\eta\). The choice \(b=\omega^{-1/2}\) gives the coefficient \(2\sqrt\omega=(8\cV e^{A-1}/\eta)^{1/2}\). Let \(\eta\uparrow66/107\) after taking the limit superior in \(x\). The pair \((389/128,407/2916)\) of \S8.3 gives \eqref{eq:Cstar} and so proves Theorem~\ref{thm:main}. The pair \((9/4,\cV_{4/9})\) of Corollary~\ref{cor:tapertail} with \(\beta=4/9\) gives the coefficient \(3.77370367\ldots\) of Remark~\ref{rem:constants}(b). Part (i) of Proposition~\ref{prop:firstmoment} with \(b=1\) gives the order \(\sqrt L/Z^{3/2}\) of Remark~\ref{rem:constants}(a) without the sharp estimates of \S\S6--7. \qed
+
+For the untapered entry one may use \(A=0\) and the original majorant in Proposition~\ref{prop:sharptail}. In \S5 replace \(3\) in \(B_m\) by \(2\). The deterministic bound in \S5.1 still forces a prime sum of modulus \(>m/2\) for large \(H\), so halving all allocations changes each rate per unit of \(m\) by at most \(O(1)\). The localization proof therefore still applies.
+
+The table gives the coefficient \((8\cV e^{A-1}/\eta)^{1/2}\) for four majorants and two arithmetic inputs, rounded to five places. The values were recomputed independently, in rational arithmetic and by numerical integration (16 December 2026).
+
+\begin{center}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Input & \(\eta\uparrow\) & untapered & \(\beta=\tfrac12\) & \(\beta=\tfrac49\) & \(f\) of \S8.3\\
+\midrule
+Large sieve & \(1/2\) & 6.86211 & 4.20941 & 4.19144 & 4.14229\\
+Pascadi, Lemma~\ref{lem:pascadi} & \(66/107\) & 6.17821 & 3.78989 & 3.77370 & 3.72945\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The untapered column uses \(A=0\) with the modified \(B_m\) of the paragraph before the table.
+
+%=====================================================================
+\subsection{The edge profile of Theorem \ref{thm:main}}\label{sec:mixture}
+
+\begin{proposition}\label{cor:mix}
+Assume RH. The bound of Theorem~\ref{thm:main} holds with the coefficient
+\[
+ C_{\rm mix}=\left(\frac{8\cdot407\cdot107}{2916\cdot66}e^{261/128}\right)^{1/2}=3.72945314\ldots,
+\]
+which is \(C_*\) in \eqref{eq:Cstar}.
+\end{proposition}
+
+\begin{proof}
+Take \(f(w)=1-e^{-w}(1+3w/4+3w^2/8)\) for \(w\ge0\). In the setting of \S6 replace
+\(\psi_0\) of \S7 by \(f(U(1/2-|x|))\) on \(I=[-1/2,1/2]\), zero elsewhere. Normalize as before.
+Since \(f(0)=0\), \(f'(w)=e^{-w}(1/4+3w^2/8)>0\) and \(f(w)\to1\), the covariance argument of Appendix~A.2 applies unchanged.
+Put
+\[
+ A=2\int_0^\infty(1-f)^2\,dw=\frac{389}{128},\qquad
+ G(w)=\int_0^w f(v)f(w-v)\,dv.
+\]
+Writing \(b_f=\int_0^\infty(1-f)\,dw\), direct substitution gives
+\[
+ N=\int_I\psi_0=1-2b_f/U+O(U^{-2}),\qquad
+ \int_I\psi_0^2=1+(A-4b_f)/U+O(U^{-2}).
+\]
+Thus \(C_\psi(0)=1+A/U+O(U^{-2})\), \(\|\psi-\mathbf1_I\|_1=O(1/U)\), and the sup norm and total variation are bounded. These facts give all the transform and coefficient bounds used in Appendix~A.2, with the same multiplier \(\lambda_s\).
+For bounded \(w\ge0\) and \(U>2w\), \(C_\psi(1-w/U)=G(w)/(UN^2)\). The proof of Lemma~\ref{lem:taperedge} therefore gives cost \(A\) and edge coefficients \(-2G(w)+o(1)\). In particular \(0<G(w)\le w\) for \(w>0\). Expanding the convolution gives
+\[
+ G(w)=w-5+e^{-w}\left(5+4w+\frac32w^2+\frac{11}{32}w^3
+                         +\frac3{64}w^4+\frac3{640}w^5\right).
+\]
+Squaring and integrating with \(\int_0^\infty w^j e^{-cw}\,dw=j!/c^{j+1}\) gives
+\(\mathcal V_G=4\int_0^\infty e^{-w}G(w)^2\,dw=407/2916\).
+Proposition~\ref{prop:sharptail} with \(g=G\) and \(A_g=A\) gives \eqref{eq:admissible} with \((A,\cV)=(389/128,407/2916)\), and \(A>1\). The conclusion of \S8.2 with this pair gives \((8\mathcal V_G e^{A-1}/\eta_*)^{1/2}\), as asserted. The values \(A=389/128\), \(G\) and \(\mathcal V_G=407/2916\) were also checked symbolically (16 December 2026).
+\end{proof}
+
+\section{Scope of the result}\label{sec:scope}
+
+\subsection{Size of the gain}
+
+Compared with Bui, Florea and Heycock \cite{BuiFloreaHeycock2026}, Theorem~\ref{thm:main} replaces \(Z^{1/2}\) in the denominator of the exponent by \(Z^{3/2}\), under RH alone. Compared with the bound claimed in Theorem~1.3 by Luo, Zhang, Qu, Song and collaborators \cite{LZQS2026}, it replaces \(Z\) by \(Z^{3/2}\). Version~0.5.1 of this paper had \(Z\) under RH alone. Here the linear gain in \(\xi\) in Proposition~\ref{prop:tail} makes the function in \eqref{eq:binPhi} bounded. This gives the stated order before the constant is optimized.
+
+\subsection{The constant}
+
+The constant \(C_*\) belongs to the method. Two features of the argument fix it: the length excess \(\eta\xi H/J\) allowed by the arithmetic input, and the weighted variance and deterministic cost of the edge profile. For any fixed nonnegative edge profile \(f\) on \([0,\infty)\) with \(I_f=\int_0^\infty(1-f)^2<\infty\), put \(A_f=2I_f\), \(G_f(w)=\int_0^wf(v)f(w-v)\,dv\) and \(\cV_f=4\int_0^\infty e^{-w}G_f(w)^2dw\). These are the quantities above for \(f(w)=1-e^{-\beta w}\) (with \(A_f=1/\beta\)), for the profile of \S8.3 and for \(f=1\). For \(t=I_f+2\) one has \(\int_0^tf\ge1\), since \(1-f\le(1+(1-f)^2)/2\) gives \(\int_0^t(1-f)\le(t+I_f)/2\), so \(\int_0^{2t}G_f\ge1\), and Cauchy--Schwarz gives
+\[
+ e^{A_f}\cV_f\ge4e^{-4}.
+\]
+So within this family the coefficient \((8\cV_fe^{A_f-1}/\eta_*)^{1/2}\) is at least \((32e^{-5}/\eta_*)^{1/2}>0.59\). This bounds only this optimization. It says nothing about other tests or about signed estimates.
+
+\emph{Remark.} A further calculation, not included here and not independently checked, suggests that \(\inf_fe^{A_f}\cV_f=16\pi^2e^{-4}\) over real profiles, approached by signed profiles. If Proposition~\ref{prop:sharptail} and Appendix~A.2 extend to signed weights, the method would give \((128\pi^2e^{-5}/\eta_*)^{1/2}=3.7148268\ldots\), about \(0.4\%\) below \(C_*\), and nothing smaller within this family. We do not claim this.
+
+\subsection{Effectivity and numerical content}
+
+We do not extract a numerical value of \(\rho_I\) in Lemma~\ref{lem:energy} or a threshold for Theorem~\ref{thm:main}. For fixed \(K\), the error in Lemma~\ref{lem:edgecoeff} is \(O_K((1+V)/U)\). The subsequent mesh limits and the limit \(\eta\uparrow66/107\) give no stated rate for the final \(o(1)\). The constants in \S8 are asymptotic.
+
+\subsection{Distance from the truth}
+
+The factor \(\exp(C_*\sqrt L/Z^{3/2})\) still grows faster than every fixed power of \(\log x\). The argument gives no polylogarithmic bound for \(|M(x)|/\sqrt x\). Under RH and the Gonek--Hejhal bound \(\sum_{0<\gamma\le T}|\zeta'(\rho)|^{-2}\ll T\), Ng \cite[Theorem~1(i)]{Ng2004} proves Gonek's bound \(M(x)\ll\sqrt x(\log x)^{3/2}\). Our contour estimate uses absolute values of \(1/\zeta\) and does not yield that order.
+
+%=====================================================================
+\appendix
+\section{Uniformity of the majorants}\label{app:majorant}
+
+\subsection{The majorant of Lemma \ref{lem:majorant}}
+
+We verify the inequality of Lemma~\ref{lem:majorant} in the stated range. This is the majorant construction of Carneiro and Chandee \cite[Lemma~8 and (3.2)]{CarneiroChandee2011}, with real part \(\tfrac12+\alpha\). We give the details relevant to the uniform error.
+
+Set \(\Delta=A_0/(2\pi)\ge1\). In the Fourier convention \(e^{-2\pi iz\nu}\) define an even transform supported on \([-\Delta,\Delta]\) by
+\[
+ K(\nu)=\int_{2\pi\alpha}^{4\pi}\frac{e^{-v|\nu|}-e^{-v(2\Delta-|\nu|)}}{(1-e^{-v\Delta})^2}\,dv\qquad(|\nu|\le\Delta),
+\]
+and \(K(\nu)=0\) for \(|\nu|>\Delta\). Write \(M_\Delta\) for its inverse transform. For real \(z\), integrating the cosine explicitly gives
+\begin{equation}\label{eq:MDelta}
+ M_\Delta(z)=\int_{2\pi\alpha}^{4\pi}\frac{2v}{v^2+4\pi^2z^2}\,\frac{1-2e^{-v\Delta}\cos(2\pi z\Delta)+e^{-2v\Delta}}{(1-e^{-v\Delta})^2}\,dv\ \ge\ \log\frac{4+z^2}{\alpha^2+z^2}.
+\end{equation}
+For \(|z|\ge1\) the integral is \(\ll z^{-2}(1+\Delta^{-2}\log(1/\alpha))\ll z^{-2}\), by splitting at \(v=1/\Delta\). At the origin of the transform,
+\[
+ K(0)=2\pi(2-\alpha)+\frac2\Delta\log\frac{1-e^{-2A_0}}{1-e^{-\alpha A_0}}=O(1)
+\]
+in the range of Lemma~\ref{lem:majorant}, so \(\int_{\mathbb R}M_\Delta=K(0)\) is bounded. Since \(K\) decreases to zero on \([0,\Delta]\), integration by parts gives \(|M_\Delta(t\pm i/2)|\ll e^{\pi\Delta}/t\). Two integrations by parts, separately on \([-\Delta,0]\) and \([0,\Delta]\), give enough decay in a fixed horizontal strip for the explicit formula.
+
+Compare the completed product at displacements \(\alpha\) and \(2\). Stirling and absolute convergence at \(\tfrac52+it\) give
+\[
+ -\log|\zeta(\tfrac12+\alpha+it)|\le\tfrac12\sum_\gamma M_\Delta(t-\gamma)-\tfrac{2-\alpha}2\log\frac t{2\pi}+O(1).
+\]
+In the explicit formula for the half-sum, the gamma and conductor terms combine to \(K(0)\log(t/(2\pi))/(4\pi)+O(1)\). To check uniformity, on \(|z|\le\sqrt t\) use Stirling with error \(O(t^{-1/2})\) against the bounded mass. Outside this interval the \(z^{-2}\) bound gives \(O(\log t/\sqrt t)\) against the logarithmic growth of the digamma term and the subtracted constant. The two pole values are bounded by the estimate above. Substituting \(K(0)\) cancels the term \((2-\alpha)/2\) and leaves the deterministic term of Lemma~\ref{lem:majorant}, after discarding the nonpositive contribution of \(\log(1-e^{-2A_0})\).
+
+Finally, expanding \((1-e^{-v\Delta})^{-2}\) and integrating gives, for \(2\le n\le X\),
+\[
+ K\Big(\frac{\log n}{2\pi}\Big)=2\pi\big\{n^{-\alpha}a_\alpha(n;X)-n^{-2}a_2(n;X)\big\}.
+\]
+The prime term of the half-sum is \(-(2\pi)^{-1}\Re\sum_{2\le n\le X}\Lambda(n)n^{-1/2-it}K(\log n/(2\pi))\). The \(a_2\) part is absolutely bounded by the coefficient estimate. This gives the sign, normalization and uniform error of Lemma~\ref{lem:majorant}.
+
+For the coefficient estimate, put \(v=\beta A_0\). If \(v\ge1\), removing \(1/z\) leaves a term of absolute value at most \(1/A_0\) at index zero and two geometric tails of total absolute value at most \(3/(A_0(e-1))\). If \(v<1\), replacing \(n^{2\beta}\) by one in the second sum costs at most \((1+e^{-v})/A_0\). After shifting the second index by two and discarding index one of the first sum at cost \(O(1/A_0)\), the coefficient of \(e^{-jv}\) for \(j\ge2\) is
+\[
+ \frac{j+1}{jA_0+z}-\frac{j-1}{jA_0-z}=\frac{2j(A_0-z)}{j^2A_0^2-z^2}=\frac{2(A_0-z)}{jA_0^2}+O\Big(\frac1{A_0j^3}\Big),
+\]
+and \(\sum_{j\ge2}e^{-jv}/j=\log(1/v)+O(1)\).
+
+\subsection{The tapered majorant: proof of Lemma \ref{lem:taper}}
+
+Keep the notation of A.1 and put \(s=\alpha A_0\) and \(u=A_0z\) for real \(z\).
+
+\textbf{The excess over the target.} Subtracting \(\int_{2\pi\alpha}^{4\pi}v(v^2+4\pi^2z^2)^{-1}dv=\tfrac12\log\frac{4+z^2}{\alpha^2+z^2}\) from \(\tfrac12M_\Delta(z)\) leaves the numerator difference \(2e^{-v\Delta}(1-\cos(2\pi z\Delta))=4e^{-v\Delta}\sin^2(\pi z\Delta)\). Since \((1-e^{-v\Delta})^2=4e^{-v\Delta}\sinh^2(v\Delta/2)\), the substitution \(v\mapsto v/\Delta\) gives the exact identity
+\begin{equation}\label{eq:excess}
+ \tfrac12M_\Delta(z)-\tfrac12\log\frac{4+z^2}{\alpha^2+z^2}=\int_s^{2A_0}\frac v{v^2+u^2}\,\frac{\sin^2(u/2)}{\sinh^2(v/2)}\,dv .
+\end{equation}
+For \(|u|\ge1\), keep only \(s\le v\le1\) and use \(u^2/(v^2+u^2)\ge1/(1+v^2)\) and \(\sin^2(u/2)=u^2F(u)/4\). The right side of \eqref{eq:excess} is then at least \(\lambda_sF(u)\). Near \(v=0\) the multiplier of \(dv/v\) in \(\lambda_s\) is \(1+O(v^2)\), so \(\lambda_s=\log(1/s)+O(1)\). The identity was also checked numerically at three parameter points (16 December 2026).
+
+\textbf{The modified kernel majorizes the target.} Put \(\mathcal M(z)=\tfrac12M_\Delta(z)+\lambda_s(F_\psi(u)-F(u))\). For \(|u|\ge1\), \eqref{eq:excess} pays for \(-\lambda_sF(u)\), and \(F_\psi\ge0\). For \(|u|\le1\), both \(\psi\) and \(x\mapsto\cos(ux)\) decrease in \(|x|\) on \(I=[-\tfrac12,\tfrac12]\). Chebyshev's covariance inequality and \(\int_I\psi=1\) give \(\int_I\psi(x)\cos(ux)\,dx\ge\int_I\cos(ux)\,dx\ge0\), so \(F_\psi(u)\ge F(u)\). Hence \(\mathcal M(z)\ge\tfrac12\log\frac{4+z^2}{\alpha^2+z^2}\) for all real \(z\).
+
+\textbf{Transforms and admissibility.} In the convention \(e^{-2\pi iz\nu}\) the transform of \(\lambda_s(F_\psi(A_0z)-F(A_0z))\) is
+\[
+ \frac{\lambda_s}{\Delta}\big(C_\psi(\nu/\Delta)-(1-|\nu|/\Delta)_+\big),
+\]
+supported in \([-\Delta,\Delta]\). The functions \(\psi\) have total variation and sup norm bounded uniformly in \(\Upsilon\), so integration by parts gives \(|F_\psi(A_0z)|+|F(A_0z)|\ll e^{A_0|\Im z|}(1+A_0|z|)^{-2}\). The extra pole values at \(t\pm i/2\) cost \(O(\lambda_se^{A_0/2}/(A_0t)^2)=o(1)\), since \(A_0\le(\log t)^{2/3}\). On the real line the added term has absolute integral \(O(\lambda_s/A_0)\) and tails \(O(\lambda_s/(A_0^2z^2))\), so the gamma terms are treated as in A.1 with errors \(O(t^{-1/2}\lambda_s/A_0)\) and \(O(\lambda_s\log t/(A_0^2\sqrt t))\). These are \(O(1)\) since \(\lambda_s\le\log(1/s)+O(1)\le10A_0+O(1)\).
+
+\textbf{Main term and coefficients.} Since \(\mathcal M\) is already a half kernel, the added term contributes \((\lambda_s/\Delta)(C_\psi(0)-1)\log(t/(2\pi))/(2\pi)=\lambda_s(C_\psi(0)-1)\log(t/(2\pi))/A_0\) to the deterministic term. In the real-part convention the transform of a half kernel at \(\log n/(2\pi)\) enters with multiplier \(-\Lambda(n)/\pi\). This gives the added coefficient \eqref{eq:tapercoeff}. Direct integration gives
+\[
+ \int_I\psi_0=1-\frac{2(1-e^{-\beta\Upsilon/2})}{\beta\Upsilon},\qquad \int_I\psi_0^2=1-\frac{4(1-e^{-\beta\Upsilon/2})}{\beta\Upsilon}+\frac{1-e^{-\beta\Upsilon}}{\beta\Upsilon},
+\]
+so \(C_\psi(0)=\int_I\psi^2=1+1/(\beta\Upsilon)+O_\beta(\Upsilon^{-2})\). Finally \(\|\psi-\mathbf1_I\|_1=O_\beta(1/\Upsilon)\) and \(\|\psi\|_\infty=O(1)\), so \(|C_\psi(y)-(1-y)|=|(\psi*\psi-\mathbf1_I*\mathbf1_I)(y)|=O_\beta(1/\Upsilon)\). This proves the bound on the added coefficients. \qed
+
+%=====================================================================
+\section{The Shell conjecture}\label{app:shell}
+
+This paper grew out of work on a conjecture the author posed in March 2026 \cite{Colenso2026Shell}; its status in December 2026 is summarized in \cite{Colenso2026ShellNote}. We state it, record its exact strength, and say what is known. The conjecture is open. No progress towards it is claimed in this paper beyond the bound in Corollary~\ref{cor:shellbound}.
+
+\subsection{Statement}
+
+Let \(B(x)=\sum_{n\le x}\mu(n)\sqrt n\,\log n\). For integers \(0\le a<b\) put \(S_a(t)=B(\min(t,b))-B(a)\) and
+\[
+ Q(a,b)=\frac{S_a(b)^2}{b^2}+\sum_{n=a+1}^{b-1}S_a(n)^2\,\frac{2n+1}{n^2(n+1)^2}=2\int_a^\infty S_a(t)^2\,\frac{dt}{t^3}.
+\]
+This is the quadratic form of \cite[Theorem~1.2]{Colenso2026Shell} on the window \((a,b]\), a sum of squares with positive weights. It also equals \(\pi^{-1}\int_{\mathbb R}\big|\sum_{a<k\le b}\mu(k)\log k\,k^{-1/2-it}\big|^2(1+t^2)^{-1}dt\) \cite[Theorem~4.8]{Colenso2026Shell}. Write \(Q_d(N)=Q(\lfloor N/2\rfloor,N)\).
+
+\begin{conjecture}[Shell conjecture, dyadic specialization {\cite[Conjecture~4.10]{Colenso2026Shell}}]
+There is a constant \(C\) such that \(Q_d(N)\ll(\log 2N)^C\) for all \(N\ge2\).
+\end{conjecture}
+
+\subsection{Exact strength}
+
+\begin{proposition}\label{prop:shellequiv}
+For every real \(C\ge0\), \(Q_d(N)\ll(\log2N)^C\) for all \(N\ge2\) if and only if \(M(x)\ll\sqrt x\,(\log2x)^{C/2-1}\) for all \(x\ge1\).
+\end{proposition}
+
+\begin{proof}
+Let \(N=\lfloor2x\rfloor\). The integral form of \(Q\) gives
+\[
+ Q_d(N)=2\int_x^{2x}\big(B(t)-B(x)\big)^2\frac{dt}{t^3}+\frac{(B(2x)-B(x))^2}{(2x)^2}.
+\]
+If \(M(t)\ll\sqrt t(\log2t)^{C/2-1}\), partial summation \(B(x)=\sqrt x\log x\,M(x)-\int_1^xM(t)\frac{\log t+2}{2\sqrt t}\,dt\) gives \(B(t)\ll t(\log2t)^{C/2}\), and the display gives the bound for \(Q_d\). Conversely, the last term gives \(|B(2x)-B(x)|\ll x(\log4x)^{C/2}\). Summing over \(x/2,x/4,\ldots\) gives \(B(x)\ll x(\log2x)^{C/2}\), and partial summation in the other direction,
+\[
+ M(x)=1+\frac{B(x)}{\sqrt x\log x}+\int_2^xB(t)\Big(\frac1{2t^{3/2}\log t}+\frac1{t^{3/2}\log^2t}\Big)dt\qquad(x\ge2),
+\]
+gives the bound for \(M\).
+\end{proof}
+
+The same argument with \(N^\varepsilon\) in place of \((\log2N)^C\) shows that RH holds if and only if \(Q_d(N)\ll_\varepsilon N^\varepsilon\), which is the equivalence of \cite[Theorem~5.1]{Colenso2026Shell} for this window. Thus Shell implies RH and requires a sharper quantitative estimate than this characterization of RH. The same bound on \(B\) controls comparable endpoints in the original formulation. Since \(M(x)=\Omega_\pm(\sqrt x)\), it needs \(C\ge2\). It also bounds the multiplicity of every nontrivial zero of \(\zeta\) by \(C/2\). Indeed, for \(C\ge2\), \(M(x)\ll\sqrt x(\log x)^{C/2-1}\) gives \(|\zeta(\tfrac12+u+it)|^{-1}\ll(1+|t|)u^{-C/2}\) for \(0<u\le\tfrac12\) by partial summation.
+
+\subsection{What is known}
+
+\textbf{Expected truth.} If Gonek's conjecture (unpublished; see \cite{Ng2004}) holds, with finite positive limsup and finite negative liminf of \(M(x)/(\sqrt x(\log\log\log x)^{5/4})\), then the Shell conjecture holds for every \(C>2\) and fails for \(C=2\).
+
+\textbf{Under standard hypotheses.} Under RH and \(\sum_{0<\gamma\le T}|\zeta'(\rho)|^{-2}\ll T\), Ng \cite[Theorem~1(i)]{Ng2004} proves Gonek's bound \(M(x)\ll\sqrt x(\log x)^{3/2}\). By Proposition~\ref{prop:shellequiv} this gives the conjecture with \(C=5\).
+
+\textbf{Under RH alone.} Theorem~\ref{thm:main} and the first half of the proof of Proposition~\ref{prop:shellequiv} give the following.
+
+\begin{corollary}\label{cor:shellbound}
+Assume RH. Then
+\[
+ Q_d(N)\le\exp\Big((2C_*+o(1))\frac{\sqrt{\log N}}{(\log\log N)^{3/2}}\Big).
+\]
+\end{corollary}
+
+\begin{proof}
+Write \(F(N)=\sqrt{\log N}/(\log\log N)^{3/2}\) for large \(N\), and put \(a=\lfloor N/2\rfloor\). For any fixed \(\epsilon>0\), Theorem~\ref{thm:main} and partial summation over \((a,t]\) give
+\[
+ \sup_{a\le t\le N}|S_a(t)|\ll_\epsilon N\log N\,\exp((C_*+\epsilon)F(N)),
+\]
+since \(F\) is eventually increasing. The weights in \(Q_d(N)\), including the endpoint, telescope to \(1/(a+1)^2\). Squaring and using \(2\log\log N=o(F(N))\) gives the result as \(\epsilon\downarrow0\).
+\end{proof}
+
+The upper bound still grows faster than every fixed power of \(\log N\).
+
+\textbf{Numerical context.} The table in \cite[Remark~4.9]{Colenso2026Shell} used the wider window \((\lfloor X^{0.45}\rfloor,\lfloor X^{0.55}\rfloor]\). Those data do not measure \(Q_d\). The finite table alone cannot establish an asymptotic growth law. No numerical observation is used in Corollary~\ref{cor:shellbound}.
+
+\subsection{What blocks a proof}
+
+Theorem~\ref{thm:main} gives an exponential factor above \(\sqrt x\). To deduce the conjecture by Proposition~\ref{prop:shellequiv} one needs an exponent of order \(O(\log\log x)\). The profile estimate in \S9.2 shows why varying the fixed nonnegative edge profile alone, with the arithmetic input unchanged, leaves that gap.
+
+\bibliographystyle{amsplain}
+\bibliography{references_v1.0.1}
+\end{document}

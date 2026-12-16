@@ -1,0 +1,7 @@
+block a < k <= b: a = 5000, b = 10000
+z(0) = D(0) = -2.4084
+mean value of |D(t)|^2 (sum of c_k^2) = 33.1262
+Q from the sum (1.1)                                   = 7.8521
+Q from (1.2): curve for |t| <= 200, plus the tail beyond = 7.8506
+relative difference = 2.0e-04
+wrote shell_spiral_v01.pdf
